@@ -17,7 +17,7 @@
             <span>
               {{ expressList.length > 1 ? `共${expressList.length}个包裹` : (expressCompany || '暂无快递公司') }}
             </span>
-            <span v-if="thirdPartyStatus" class="express-status-tip">{{ thirdPartyStatus }}</span>
+            <!-- <span v-if="thirdPartyStatus" class="express-status-tip">{{ thirdPartyStatus }}</span> -->
           </div>
         </div>
 

@@ -108,7 +108,7 @@
                       <span class="fs14">{{ goods.title }}</span> <span class="cl8">{{ item.status_name }}</span>
                     </div>
                   </template>
-                  <template v-if="[1, 2, 5, 7,12, 22].includes(Number(item.platform))">
+                  <template v-if="[1, 2, 5, 7, 12, 22, 4].includes(Number(item.platform))">
                     <div class="fs12  txtrg">
                       <span class="cl8">{{ item.status_name }}</span>
                     </div>
@@ -319,6 +319,16 @@ export default {
     this.fetchOrderList()
   },
   activated() {
+
+    const currentToken = localStorage.getItem("token");
+
+    if (!currentToken) {
+      // 如果没登录（刚退出），直接清空，不要请求
+      this.orderList = [];
+      this.page = 1;
+      return;
+    }
+
     if (this.$route.query.refresh) {
       this.page = 1;
       this.orderList = [];
@@ -627,7 +637,7 @@ export default {
     goDetail(item) {
       console.log(item)
       if (item.platform == 15) {
-        this.$router.push({ path: '/orderDetailzfm', query: { order_id: JSON.stringify(item)} });
+        this.$router.push({ path: '/orderDetailzfm', query: { order_id: JSON.stringify(item) } });
         return false
       }
 

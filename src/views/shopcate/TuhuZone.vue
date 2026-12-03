@@ -49,20 +49,15 @@
 
       <div class="goods-grid">
         <div class="goods-item" v-for="(item, index) in tuhuList" :key="index" @click="handleItemClick(item)">
-          <!-- 商品图（无图时用占位） -->
-          <!-- 面值块（无图时展示金额） -->
-          <div class="goods-img-wrap">
-            <div class="face-block">
-              <!-- <div class="face-symbol">¥</div> -->
-              <img src="http://lh.bjyxfl.com/webIndex/imgs/th2.png" alt="" style="width: 100%;
-    object-fit: cover;">
-              <!-- <div class="face-value">{{ item.item_type_text }}</div> -->
-            </div>
-            <!-- 停售遮罩 -->
-            <div class="sold-out-mask" v-if="item.status !== 1">停售</div>
-          </div>
 
+          <div style="display: flex;justify-content: space-between;">
+            <span
+              style="background: #fdebec; padding: 2px 4px;font-size: 12px;color: #ed3036;border-radius: 4px;display: inline-block;position: relative;top: 10px;left: 10px;">直冲</span>
+            <span
+              style="background: #32374d; color: #e6d3a3;font-size: 12px;padding: 2px 4px;border-bottom-left-radius: 4px;">途虎养车</span>
+          </div>
           <div class="goods-info">
+
             <div class="goods-name">{{ item.title }}</div>
 
             <!-- 类型标签 -->
@@ -74,7 +69,9 @@
                 {{ item.face }}
               </span>
             </div>
-
+<div >
+<span style=" color: #c3c3c3;font-size: 12px; padding-bottom: 4px;display: inline-block;"> {{ item.status_text }}</span> 
+</div>
             <!-- 价格 -->
             <div class="goods-bottom">
               <div class="price-box">
@@ -82,7 +79,7 @@
                 <span class="price">{{ item.price }}</span>
               </div>
               <div class="add-btn" :class="{ disabled: item.status !== 1 }" @click.stop="handleItemClick(item)">
-                {{ item.item_type === 0 ? '充值' : '购买' }}
+                {{ item.item_type === 0 ? '立即充值' : '立即购买' }}
               </div>
             </div>
           </div>
@@ -101,52 +98,55 @@
     <!-- 7. 下单弹窗 -->
     <div class="order-modal" v-if="showOrderModal" @click.self="closeOrderModal">
       <div class="order-modal-content">
-        <div class="modal-title">
-          {{ currentItem.item_type === 0 ? '确认充值' : '确认购买' }}
-        </div>
-
-        <!-- 商品信息 -->
-
-
-        <!-- 充值账号 -->
-        <div class="modal-field">
-          <div class="field-label">
-            充值账号
-            <span class="required">*</span>
-          </div>
-          <input class="field-input" v-model="orderUuid" placeholder="请输入充值账号/手机号" />
-        </div>
-
-        <!-- 数量（卡券可选，直充固定1） -->
-
-
-        <!-- 金额汇总 -->
-        <div class="modal-summary">
-          <span class="summary-label">应付金额</span>
-          <span class="summary-price">¥{{ totalPrice }}</span>
-        </div>
-
-        <!-- 手续费提示 -->
-        <div class="fee-tip" v-if="entryConfig.fee_rate">
-          收取 {{ entryConfig.fee_rate }}% 手续费
-        </div>
-        <div class="sysm">
-          <div class="sysm-title">使用说明</div>
-          <div class="sysm-content" v-if="hasContent" v-html="entryConfig.content"></div>
-
-          <!-- 接口没有 content，用默认文案 -->
-          <div class="sysm-content" v-else>
-            💡 请您一定核对充值账号， 充值后不可退。
+        <div style="padding: 10px 20px 20px 20px;">
+          <div class="modal-title">
+            {{ currentItem.title }}
           </div>
 
+          <!-- 商品信息 -->
+
+
+          <!-- 充值账号 -->
+          <div class="modal-field">
+            <div class="field-label">
+              充值账号
+              <span class="required">*</span>
+            </div>
+            <input class="field-input" v-model="orderUuid" placeholder="请输入充值账号/手机号" />
+          </div>
+
+          <!-- 数量（卡券可选，直充固定1） -->
+
+
+          <!-- 金额汇总 -->
+          <div class="modal-summary">
+            <span class="summary-label">应付金额</span>
+            <span class="summary-price"><span style="font-size: 12px;">¥</span>  {{ totalPrice }}</span>
+          </div>
+
+          <!-- 手续费提示 -->
+          <div class="fee-tip" v-if="entryConfig.fee_rate">
+            收取 {{ entryConfig.fee_rate }}% 手续费
+          </div>
+          <div class="sysm">
+            <div class="sysm-title">使用说明</div>
+            <div class="sysm-content" v-if="hasContent" v-html="entryConfig.content"></div>
+
+            <!-- 接口没有 content，用默认文案 -->
+            <div class="sysm-content" v-else>
+              💡 请您一定核对充值账号， 充值后不可退。
+            </div>
+
+          </div>
+          <!-- 按钮 -->
+          <div class="modal-btns">
+            <button class="btn cancel" @click="closeOrderModal">取消</button>
+            <button class="btn confirm" :disabled="submitting" @click="submitOrder">
+              {{ submitting ? '提交中...' : '确认下单' }}
+            </button>
+          </div>
         </div>
-        <!-- 按钮 -->
-        <div class="modal-btns">
-          <button class="btn cancel" @click="closeOrderModal">取消</button>
-          <button class="btn confirm" :disabled="submitting" @click="submitOrder">
-            {{ submitting ? '提交中...' : '确认下单' }}
-          </button>
-        </div>
+
       </div>
     </div>
   </div>
@@ -510,14 +510,15 @@ export default {
 }
 
 /* ================= 6. 商品网格 ================= */
- .goods-grid {
-  column-count: 2;          /* 两列瀑布流 */
+.goods-grid {
+  column-count: 1;
+  /* 两列瀑布流 */
   column-gap: 12px;
   padding: 0 10px 60px 10px;
 
   .goods-item {
     background: #fff;
-    border-radius: 12px;
+    border-radius: 10px;
     overflow: hidden;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
     cursor: pointer;
@@ -532,7 +533,8 @@ export default {
     .goods-img-wrap {
       position: relative;
       width: 100%;
-      aspect-ratio: 1/1;    /* 图片区固定正方形，不再等高拉伸 */
+      aspect-ratio: 1/1;
+      /* 图片区固定正方形，不再等高拉伸 */
       background: #f0f0f0;
       overflow: hidden;
 
@@ -572,7 +574,9 @@ export default {
       color: #333;
       margin-bottom: 6px;
       line-height: 1.4;
-      word-break: break-all;   /* 文字全部显示，不截断 */
+      word-break: break-all;
+      margin-top: 10px;
+      /* 文字全部显示，不截断 */
     }
 
     .tag-row {
@@ -590,8 +594,15 @@ export default {
       line-height: 14px;
       padding: 1px 4px;
 
-      &.direct { background-color: #ed2e33; color: #fff; }
-      &.card { background-color: #ff9500; color: #fff; }
+      &.direct {
+        background-color: #ed2e33;
+        color: #fff;
+      }
+
+      &.card {
+        background-color: #ff9500;
+        color: #fff;
+      }
     }
 
     .face-tag {
@@ -612,8 +623,16 @@ export default {
 
     .price-box {
       color: #d32f2f;
-      .symbol { font-size: 12px; font-weight: bold; }
-      .price { font-size: 16px; font-weight: bold; }
+
+      .symbol {
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .price {
+        font-size: 16px;
+        font-weight: bold;
+      }
     }
 
     .add-btn {
@@ -622,7 +641,7 @@ export default {
       padding: 0 10px;
       background: #ed2e33;
       color: #fff;
-      border-radius: 12px;
+      border-radius: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -630,7 +649,10 @@ export default {
       font-weight: 500;
       cursor: pointer;
 
-      &.disabled { background: #ccc; cursor: not-allowed; }
+      &.disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
     }
   }
 }
@@ -699,15 +721,17 @@ export default {
 
   .order-modal-content {
     background: #fff;
-    border-radius: 16px;
-    width: 86%;
-    max-width: 360px;
-    padding: 20px;
+    border-radius: 10px 10px 0 0;
+    width: 100%;
+ 
+
+    position: fixed;
+    bottom: 0;
 
     .modal-title {
       font-size: 14px;
       font-weight: 600;
-      text-align: center;
+      text-align: left;
       margin-bottom: 16px;
       color: #333;
     }
@@ -856,7 +880,7 @@ export default {
 
       .btn {
         flex: 1;
-        padding: 12px 0;
+        padding: 6px 0;
         border-radius: 24px;
         font-size: 14px;
         font-weight: 500;

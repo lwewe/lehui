@@ -16,7 +16,8 @@
               <span class="phone">{{ detail.delivery.phone }}</span>
             </div>
             <div class="addressDetail">
-              {{ detail.delivery.province_name }}{{ detail.delivery.city_name }}{{ detail.delivery.county_name }}{{ detail.delivery.addr }} {{ detail.delivery.detail }}
+              {{ detail.delivery.province_name }}{{ detail.delivery.city_name }}{{ detail.delivery.county_name }}{{ detail.delivery.addr }}
+               <!-- {{ detail.delivery.detail }} -->
             </div>
           </div>
         </div>
@@ -53,7 +54,7 @@
     <div class="addressBox addressBox2" v-if="thimg != 1 && expressList.length > 0">
       <div class="itemTitle">
         快递信息
-        <span v-if="detail.third_party_status" class="express-tip">（{{ detail.third_party_status }}）</span>
+        <!-- <span v-if="detail.third_party_status" class="express-tip">（{{ detail.third_party_status }}）</span> -->
       </div>
       <div class="orderInfo">
         <div class="shopPrice" v-for="(exp, index) in expressList" :key="index">

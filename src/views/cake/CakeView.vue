@@ -1,38 +1,62 @@
 <template>
   <div class="location">
-    <!-- 头部：城市 / 搜索 / 客服 -->
-    <div class="topBox" ref="topBox">
-      <div class="topPage">
-        <div class="searchBox">
-          <div class="city-wrapper">
-            <City :type="1" @getCityId="getCityId"></City>
-          </div>
-          <div class="searchValue" v-if="!isCityId">
-            <van-search background="#fff0" placeholder="搜索你想要的商品" v-model="searchValue" @search="handleSearch"
-              @clear="handleSearch" />
-          </div>
-          <div class="customer" @click="tokf">
-            <img class="img" src="@/assets/kf1.png" alt="">
+
+    <div class="top-banner-wrapper" :style="topBgStyle">
+
+      <!-- 头部：城市 / 搜索 / 客服 -->
+      <div class="topBox" ref="topBox">
+        <div class="topPage">
+          <div class="searchBox">
+            <div class="city-wrapper">
+              <City :type="1" @getCityId="getCityId"></City>
+            </div>
+            <div class="searchValue" v-if="!isCityId">
+              <van-search background="#fff0" placeholder="搜索你想要的商品" v-model="searchValue" @search="handleSearch"
+                @clear="handleSearch" />
+            </div>
+            <div class="customer" @click="tokf">
+              <img class="img" src="@/assets/kf1.png" alt="">
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-
     <!-- 顶部 Banner (nav 数据) -->
-    <div class="banner-box" v-if="navList.length > 0">
+    <!-- <div class="banner-box" v-if="navList.length > 0">
       <van-swipe :autoplay="3000" indicator-color="#fff">
         <van-swipe-item v-for="item in navList" :key="item.id" >
           <img :src="item.img" alt="" class="banner-img">
         </van-swipe-item>
       </van-swipe>
-    </div>
-<!-- @click="handleNavClick(item)" -->
+    </div> -->
+    <!-- @click="handleNavClick(item)" -->
     <!-- 大牌蛋糕 (brand 数据) -->
-    <div class="cakeBrand cakeBrand2" v-if="brandList.length > 0" @click="toOtherNext('/birthdayCake')">
+
+    <!-- ================= 三图拼合专区 ================= -->
+    <div class="three-image-section" v-if="threeImages.length >= 3">
+
+      <!-- 左侧大图（生日蛋糕） -->
+      <div class="img-box big-box" @click="handleThreeClick(0)">
+        <img :src="threeImages[0]" alt="" />
+      </div>
+
+      <!-- 右侧两小图（电子券 + 饮品直冲） -->
+      <div class="img-col">
+        <div class="img-box small-box" @click="handleThreeClick(1)">
+          <img :src="threeImages[1]" alt="" />
+        </div>
+        <div class="img-box small-box" @click="handleThreeClick(2)">
+          <img :src="threeImages[2]" alt="" />
+        </div>
+      </div>
+
+    </div>
+    <!-- ================= 结束 ================= -->
+    <div class="cakeBrand cakeBrand2" style="display: none;" v-if="brandList.length > 0" @click="toOtherNext('/birthdayCake')">
       <div class="brandtitleBox">
         <div class="title"></div>
-        <div class="seeAll" >
+        <div class="seeAll">
           <!-- 严选原料，一口就是甜蜜享受 -->
         </div>
       </div>
@@ -47,10 +71,11 @@
     </div>
 
     <!-- 电子券分类 (coupons_list 数据) -->
-    <div class="cakeBrand cakeBrand1" style="margin-top: 10px;" v-if="couponsList.length > 0" @click="toOtherNext('/orderfood')"> 
+    <div class="cakeBrand cakeBrand1" style="margin-top: 10px;display: none;" v-if="couponsList.length > 0"
+      @click="toOtherNext('/orderfood')">
       <div class="brandtitleBox">
         <div class="title"></div>
-        <div class="seeAll" >
+        <div class="seeAll">
           <!-- 严选原料，每一口都是甜蜜享受 -->
         </div>
       </div>
@@ -77,7 +102,7 @@
         </div>
       </div> -->
 
-      <div style="text-align: center;">
+      <div style="text-align: center;display: none;">
 
         <img src="../../assets/dangao/bg22.png" style="width: 100%;margin: auto; position: relative;top: -30px;" alt=""
           v-if="couponsList.length > 0">
@@ -85,6 +110,23 @@
 
       </div>
       <!-- 商品网格 -->
+       <!-- ================= Tab 切换栏 ================= -->
+<div class="scroll-tab-wrapper">
+  <div class="scroll-tab-scroll">
+    <div 
+      v-for="(tab, index) in foodTabs" 
+      :key="index" 
+      class="tab-item" 
+      :class="{ active: currentFoodTab === tab.id }"
+      @click="switchFoodTab(tab.id)"
+    >
+      <!-- 主标题 -->
+      <div class="tab-title">{{ tab.title }}</div>
+      <!-- 副标题（选中时展示，未选中只留文字） -->
+      <div class="tab-desc">{{ tab.desc }}</div>
+    </div>
+  </div>
+</div>
       <div class="product-grid">
         <div class="product-item" v-for="item in productList" :key="item.id" @click="toProductDetail(item)">
           <div class="img-box">
@@ -118,6 +160,19 @@ export default {
   components: { City },
   data() {
     return {
+      currentFoodTab: 'recommend', // 默认选中“美味推荐”
+    foodTabs: [
+      { id: 'recommend', title: '美味推荐', desc: '吃货必备' },
+      { id: 'cake', title: '生日蛋糕', desc: '欢聚畅享' },
+      { id: 'bread', title: '面包饼干', desc: '早餐搭配' },
+      { id: 'snack', title: '休闲零食', desc: '茶歇必备' },
+      
+    ],
+      threeImages: [
+        'http://lh.bjyxfl.com/webIndex/imgs/dg1.png', // 左侧大图
+        'http://lh.bjyxfl.com/webIndex/imgs/dg2.png',   // 右上小图
+        'http://lh.bjyxfl.com/webIndex/imgs/dg3.png'  // 右下小图
+      ],
       currentCityId: '',
       searchValue: "",
       show: false,
@@ -147,7 +202,50 @@ export default {
       }, 400);
     }
   },
+  computed: {
+    topBgStyle() {
+      // 判断是否有 navList 并且有第一张图，有的话就拼出 style 对象
+      if (this.navList && this.navList.length > 0 && this.navList[0].img) {
+        return {
+          // 注意：这里的 url 要用模板字符串包起来
+          backgroundImage: `url(${this.navList[0].img})`,
+          backgroundSize: 'cover',          // 保证图片铺满
+          backgroundPosition: 'center',     // 居中显示
+          backgroundRepeat: 'no-repeat'     // 不重复
+        };
+      }
+      // 如果没有图，给个默认的渐变背景（可根据需要改）
+      return {
+        backgroundImage: 'linear-gradient(to bottom, #FCF1DE, #EFEFEF)'
+      };
+    }
+  },
   methods: {
+     switchFoodTab(tabId) {
+    if (this.currentFoodTab === tabId) return; // 防止重复点击
+    this.currentFoodTab = tabId;
+    
+    // 这里可以触发数据请求，比如：
+    // this.page = 1;
+    // this.shopList = [];
+    // this.getGoodPickByCategory(tabId);
+    
+    console.log('切换到了:', tabId);
+  },
+    handleThreeClick(index) {
+      console.log(index)
+      if (index == 0) {
+        this.$router.push({ path: "/birthdayCake" })
+      }
+      if (index === 2) {
+        this.$router.push({ path: "/orderfood" })
+      }
+
+      //   const urls = ['/CakeView', '/你电子券的路由', '/DrinkZone'];
+      // if (urls[index]) {
+      //   this.$router.push(urls[index]);
+      // }
+    },
     // ✅ 新增方法
     checkAndReloadCity() {
       const cacheCityId = sessionStorage.getItem("cityId");
@@ -188,7 +286,7 @@ export default {
     // 点击电子券跳转
     toCouponDetail(coupon) {
       // this.$router.push({ path: '/orderfood', query: { id: coupon.id, cid: this.cid } })
-      this.$router.push({path: "/brandCouPon", query: {id: coupon.id}})
+      this.$router.push({ path: "/brandCouPon", query: { id: coupon.id } })
     },
     // 点击商品跳转
     toProductDetail(item) {
@@ -319,7 +417,7 @@ export default {
 <style scoped lang="less">
 .location {
   min-height: 100vh;
-  background: linear-gradient(180deg, #FCEDC2 0%, #FAE3A0 100%);
+  background: #f3f4fb;
   padding-bottom: 60px;
   box-sizing: border-box;
 }
@@ -678,5 +776,123 @@ export default {
   color: #999;
   font-size: 12px;
   padding: 15px 0;
+}
+
+.top-banner-wrapper {
+  position: relative;
+  /* 如果图片太亮，加一层黑色半透明渐变遮罩 */
+  background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0)), #f0f0f0;
+  background-size: cover;
+  background-position: center;
+  padding-bottom: 20px;
+  height: 210px;
+}
+
+// 
+/* ================= 三图拼合专区 ================= */
+.three-image-section {
+  display: flex;
+  gap: 8px;
+  /* 左右间距 */
+  padding: 0 10px 10px 10px;
+  /* 外层留白 */
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 10px;
+
+  /* 通用的卡片容器 */
+  .img-box {
+    width: 100%;
+    border-radius: 12px;
+    /* 圆角 */
+    overflow: hidden;
+    cursor: pointer;
+
+    img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      /* 保证图片铺满且不拉伸 */
+    }
+  }
+
+  /* 左边大图：占据 50% */
+  .big-box {
+    flex: 1;
+  }
+
+  /* 右侧两小图列：占据 50% */
+  .img-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    /* 上下两张图的间距 */
+
+    .small-box {
+      flex: 1;
+      /* 上下平分高度 */
+    }
+  }
+}
+
+// 
+
+/* ================= 平分宽度的四宫格 Tab ================= */
+.scroll-tab-wrapper {
+  width: 100%;
+   margin-bottom: 10px;
+  box-sizing: border-box;
+
+  .scroll-tab-scroll {
+    display: flex;
+    align-items: center;
+    /* 去掉 overflow-x: auto */
+  }
+
+  .tab-item {
+    flex: 1; /* ✅ 核心：让四个 Tab 平分 100% 宽度 */
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* 文字居中 */
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+
+    /* 未选中状态 */
+    .tab-title {
+      font-size: 15px;
+      color: #333;
+      font-weight: 500;
+      line-height: 20px;
+      margin-bottom: 4px;
+    }
+
+    .tab-desc {
+      font-size: 11px;
+      color: #999;
+      line-height: 14px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background-color: transparent;
+      white-space: nowrap;
+    }
+
+    /* 选中状态 */
+    &.active {
+      .tab-title {
+        font-size: 16px; 
+        font-weight: bold;
+        color: #2a1a14;
+      }
+
+      .tab-desc {
+        color: #fff;
+        background: linear-gradient(90deg, #FF8E8E 0%, #FF6464 100%);
+        box-shadow: 0 2px 4px rgba(255, 100, 100, 0.2);
+      }
+    }
+  }
 }
 </style>

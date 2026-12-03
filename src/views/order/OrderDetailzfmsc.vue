@@ -12,6 +12,27 @@
       </div>
     </div>
 
+    <!-- 商品信息（盒马等 other 返回商品数组时展示） -->
+    <div class="card goods-card" v-if="goodsList.length">
+      <div class="card-title">商品信息</div>
+      <div
+        class="goods-item"
+        v-for="(item, index) in goodsList"
+        :key="item.skuId || item.goodsId || index"
+        :class="{ 'goods-item--last': index === goodsList.length - 1 }"
+      >
+        <div class="goods-name">{{ item.name }}</div>
+        <div class="goods-bottom">
+          <span class="goods-price"><span class="fs10">￥</span>{{ formatPrice(item.price) }}</span>
+          <span class="goods-num">×{{ item.num }}</span>
+        </div>
+      </div>
+      <div class="goods-summary">
+        <span>共 {{ goodsTotalNum }} 件</span>
+        <span>商品合计：<span class="summary-price"><span class="fs10">￥</span>{{ formatPrice(goodsTotalPrice) }}</span></span>
+      </div>
+    </div>
+
     <!-- 商品 / 门店信息 -->
     <div class="card" style="display: none;">
       <div class="card-title">商品 / 门店</div>
@@ -53,12 +74,12 @@
           {{ detail.order_no }} <span class="copy-icon">复制</span>
         </div>
       </div>
-      <!-- <div class="card-row" v-if="detail.third_order_no">
+        <div class="card-row" v-if="detail.third_order_no">
         <div class="row-label">第三方单号</div>
         <div class="row-value copy-text" @click="copyText(detail.third_order_no)">
           {{ detail.third_order_no }} <span class="copy-icon">复制</span>
         </div>
-      </div> -->
+      </div> 
       <div class="card-row">
         <div class="row-label">下单时间</div>
         <div class="row-value">
@@ -95,6 +116,31 @@ export default {
       const val = this.parseData(this.detail.other)
       return val && typeof val === 'object' && !Array.isArray(val) ? val : {}
     },
+    // 商品列表：盒马等平台 other 返回商品数组 [{goodsName, price, num}]
+    goodsList() {
+      const val = this.parseData(this.detail.other)
+      if (!Array.isArray(val)) return []
+      return val
+        .filter(item => item && typeof item === 'object' && (item.goodsName || item.name || item.title))
+        .map(item => ({
+          goodsId: item.goodsId || '',
+          skuId: item.skuId || '',
+          name: item.goodsName || item.name || item.title || '',
+          price: item.price != null ? item.price : (item.goodsPrice || 0),
+          num: Number(item.num || item.quantity || 1)
+        }))
+    },
+    // 商品总件数
+    goodsTotalNum() {
+      return this.goodsList.reduce((sum, item) => sum + (Number(item.num) || 0), 0)
+    },
+    // 商品合计金额
+    goodsTotalPrice() {
+      return this.goodsList.reduce(
+        (sum, item) => sum + (Number(item.price) || 0) * (Number(item.num) || 0),
+        0
+      )
+    },
     // 商品/门店名：美团系取 goodsName，饿了么取 subject/body，其余兜底 type_name
     orderName() {
       const o = this.other
@@ -115,7 +161,7 @@ export default {
 
       // 美团团购到店(type 6)、美团小象超市(type 7)返回的是 returnUrl 收银台链接，
       // 支付时限一过就会超时跳回，这两类不展示「查看订单状态」按钮
-      if (d.type === 6 || d.type === 7) {
+      if (d.type === 6 || d.type === 7 || d.type === 5) {
         return ''
       }
 
@@ -153,6 +199,11 @@ export default {
       const h = date.getHours() < 10 ? '0' + date.getHours() : date.getHours()
       const m = date.getMinutes() < 10 ? '0' + date.getMinutes() : date.getMinutes()
       return `${y}-${MM}-${d} ${h}:${m}`
+    },
+    // 价格统一保留两位小数
+    formatPrice(price) {
+      const num = Number(price)
+      return (isNaN(num) ? 0 : num).toFixed(2)
     },
     copyText(text) {
       if (!text) return
@@ -305,6 +356,61 @@ export default {
   font-weight: bold;
   font-size: 15px;
   margin-bottom: 4px;
+}
+
+/* 商品信息 */
+.goods-card {
+  padding-bottom: 13px;
+}
+
+.goods-item {
+  padding: 12px 0;
+  border-bottom: 1px solid #f2f2f2;
+}
+
+.goods-item--last {
+  border-bottom: none;
+}
+
+.goods-name {
+  color: #333;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.goods-bottom {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.goods-price {
+  color: #c93f3d;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.goods-num {
+  color: #999;
+  font-size: 13px;
+}
+
+.goods-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px dashed #e5e5e5;
+  color: #828282;
+  font-size: 13px;
+}
+
+.summary-price {
+  color: #c93f3d;
+  font-size: 14px;
+  font-weight: bold;
 }
 
 .card-row {

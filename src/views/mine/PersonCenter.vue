@@ -540,13 +540,22 @@ export default {
           localStorage.removeItem("uid")
           this.$store.commit("settoken", "")
           this.$toast("退出登录成功")
+          // this.$router.options.routes.forEach(item => {
+          //   if (item.meta) {
+          //     if (item.meta.keep) {
+          //       item.meta.keepAlive = false
+          //     }
+          //   }
+          // })
+
           this.$router.options.routes.forEach(item => {
             if (item.meta) {
-              if (item.meta.keep) {
+              if (item.meta.keep || item.meta.keepAlive) {
                 item.meta.keepAlive = false
               }
             }
           })
+
           setTimeout(() => {
             this.$router.replace({ path: "/login" })
           }, 1000)
@@ -639,7 +648,7 @@ export default {
 
 .product-img-box {
   width: 100%;
-  aspect-ratio:1;
+  aspect-ratio: 1;
   overflow: hidden;
   background: #f5f5f5;
 
