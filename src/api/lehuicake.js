@@ -24,8 +24,8 @@ export function getCakeIndex(cid) {
 }
 
 // 首页产品分页
-export function getCakeSyProduct({ cid, page = 1, limit = 20 }) {
-    return setaxios.post('/cake/syproduct', { cid, page, limit })
+export function getCakeSyProduct({ cid,fid, page = 1, limit = 20 }) {
+    return setaxios.post('/cake/syproduct', { cid,fid, page, limit })
 }
 
 // 品牌列表
@@ -41,7 +41,7 @@ export function getCakeBrandShow({ cid, id }) {
 
 // 产品列表（生日蛋糕）
 // type: 1-综合推荐 2-销量高→低 3-新品优先 4-价格低→高 5-价格高→低
-export function getCakeBirthday({ cid, type = 1, brand_id, minprice, maxprice, keyword, page = 1, limit = 20 }) {
+export function getCakeBirthday({ cid, type = 1, brand_id, minprice, maxprice, keyword, fid, page = 1, limit = 20 }) {
     // 动态组装参数，剔除 undefined / null / 空字符串
     const params = {
         cid,
@@ -54,6 +54,8 @@ export function getCakeBirthday({ cid, type = 1, brand_id, minprice, maxprice, k
     if (minprice) params.minprice = minprice;
     if (maxprice) params.maxprice = maxprice;
     if (keyword) params.keyword = keyword;
+    // fid：分类ID（来自首页 classify 的 id），切换分类时筛选商品
+    if (fid) params.fid = fid;
 
     return setaxios.post('/cake/birthday', params);
 }

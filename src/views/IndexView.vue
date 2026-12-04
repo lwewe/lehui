@@ -37,8 +37,8 @@
 
       <div class="sortBox">
         <div class="sortScroll">
-          <div class="sortTop" :style="'width:' + classList.length * 68 + 'px;'">
-            <div v-for="(item, index) in classList" :key="index" @click="toClass(item, index)">
+          <div class="sortTop">
+            <div v-for="(item, index) in classList.slice(0, 5)" :key="index" @click="toClass(item, index)">
               <div class="iconBox">
                 <img class="img" :src="item.img" alt="" loading="lazy">
               </div>
@@ -162,13 +162,11 @@
       <!--  -->
       <!-- ================= 图片 Tab 切换 ================= -->
       <div class="img-tab-section">
-        <!-- 顶部三个图片 Tab -->
+        <!-- 顶部图片 Tab -->
         <div class="img-tab-header">
           <div v-for="(tab, index) in imgTabs" :key="index" class="img-tab-item"
             :class="{ active: currentImgTab === index }" @click="currentImgTab = index">
-            <!-- 默认图片 -->
             <img v-if="currentImgTab !== index" :src="tab.icon" class="tab-icon" alt="" />
-            <!-- 选中时的带背景大图 -->
             <img v-else :src="tab.activeIcon" class="tab-icon active-icon" alt="" />
             <span class="tab-text" :class="{ textActive: currentImgTab === index }">{{ tab.name }}</span>
           </div>
@@ -177,24 +175,37 @@
         <!-- 下方展示该 Tab 对应的内容 -->
         <div class="tab-content-box" v-if="imgTabs[currentImgTab]">
 
-          <!-- ✅ 1. 文娱会员专属布局：一行 4 个 -->
-          <div class="grid-four" v-if="imgTabs[currentImgTab].name === '文娱会员'">
-            <div class="four-item" v-for="(img, idx) in imgTabs[currentImgTab].fourImgs" :key="idx">
-              <img :src="img" alt="" />
+          <!-- ✅ 1. 文娱会员：一行多个 -->
+          <div class="grid-four" v-if="imgTabs[currentImgTab].fourImgs">
+            <div class="four-item" v-for="(item, idx) in imgTabs[currentImgTab].fourImgs" :key="idx"
+              @click="handleImgTabClick(item)">
+              <img :src="item.img" alt="" />
             </div>
           </div>
 
-          <!-- ✅ 2. 电影/演出布局：左侧大图，右侧两张小图 -->
+          <!-- ✅ 2. 左大图 + 右两小图 -->
           <div class="grid-special" v-else>
-            <div class="content-left">
+            <!-- 左侧大图 -->
+            <div class="content-left" @click="handleImgTabClick(imgTabs[currentImgTab].main)">
               <img :src="imgTabs[currentImgTab].mainImg" alt="" />
-            </div>
-            <div class="content-right">
-              <div class="right-item">
-                <img :src="imgTabs[currentImgTab].subImg1" alt="" />
+              <div class="img-tag tag-left" v-if="imgTabs[currentImgTab].mainTag">
+                {{ imgTabs[currentImgTab].mainTag }}
               </div>
-              <div class="right-item">
+            </div>
+
+            <!-- 右侧两张小图 -->
+            <div class="content-right">
+              <div class="right-item" @click="handleImgTabClick(imgTabs[currentImgTab].sub1)">
+                <img :src="imgTabs[currentImgTab].subImg1" alt="" />
+                <div class="img-tag tag-right" v-if="imgTabs[currentImgTab].subTag1">
+                  {{ imgTabs[currentImgTab].subTag1 }}
+                </div>
+              </div>
+              <div class="right-item" @click="handleImgTabClick(imgTabs[currentImgTab].sub2)">
                 <img :src="imgTabs[currentImgTab].subImg2" alt="" />
+                <div class="img-tag tag-right" v-if="imgTabs[currentImgTab].subTag2">
+                  {{ imgTabs[currentImgTab].subTag2 }}
+                </div>
               </div>
             </div>
           </div>
@@ -428,36 +439,7 @@ export default {
     return {
 
       currentImgTab: 0, // 默认选中第0个（电影频道）
-      imgTabs: [
-        {
-          name: '电影频道',
-          icon: 'http://lh.bjyxfl.com/webIndex/imgs/ix1.png',
-          activeIcon: 'http://lh.bjyxfl.com/webIndex/imgs/ix1.png',
-          mainImg: 'http://lh.bjyxfl.com/webIndex/imgs/dg1.png',
-          subImg1: 'http://lh.bjyxfl.com/webIndex/imgs/ix7.png',
-          subImg2: 'http://lh.bjyxfl.com/webIndex/imgs/ix7.png',
-        },
-        {
-          name: '演出频道',
-          icon: 'http://lh.bjyxfl.com/webIndex/imgs/ix2.png',
-          activeIcon: 'http://lh.bjyxfl.com/webIndex/imgs/ix2.png',
-          mainImg: 'http://lh.bjyxfl.com/webIndex/imgs/dg1.png',
-          subImg1: 'https://你的域名/演出右上小图.png',
-          subImg2: 'http://lh.bjyxfl.com/webIndex/imgs/ix6.png',
-        },
-        {
-          name: '文娱会员',
-          icon: 'http://lh.bjyxfl.com/webIndex/imgs/ix3.png',
-          activeIcon: 'http://lh.bjyxfl.com/webIndex/imgs/ix3.png',
-          // 给文娱会员单独配置 4 张图的数组
-          fourImgs: [
-            'http://lh.bjyxfl.com/webIndex/imgs/ix8.png',  // 视频会员
-            'http://lh.bjyxfl.com/webIndex/imgs/ix9.png',  // 音乐会员
-            'http://lh.bjyxfl.com/webIndex/imgs/ix10.png', // 阅读教育
-            'http://lh.bjyxfl.com/webIndex/imgs/ix11.png'  // 网络工具
-          ]
-        }
-      ],
+      imgTabs: [],
       flIndex: [],
       img44: '',
       img55: '',
@@ -551,6 +533,75 @@ export default {
     }
   },
   methods: {
+    handleImgTabClick(item) {
+      if (!item) return
+      const url = item.url
+      if (!url || url === '#') return
+
+      // 站内路由
+      if (url.startsWith('/')) {
+        this.$router.push(url)
+        return
+      }
+      // 外部链接
+      window.location.href = url
+    },
+    buildImgTabs(d) {
+      const moduleList = d.module || []
+      const filmList = d.film || []
+      const performList = d.perform || []
+      const memberList = d.member || []
+      const cakeList = d.cake || []
+
+      const pickByTitle = (list, title) => (list || []).find(i => i.title === title) || null
+      // 统一成 { img, url, title } 结构
+      const normalize = (item) => item ? { img: item.img, url: item.url || '', title: item.title } : null
+
+      this.imgTabs = moduleList.map(m => {
+        const tab = {
+          name: m.title,
+          icon: m.img,
+          activeIcon: m.img
+        }
+
+        if (m.title === '蛋糕甜品') {
+          tab.main = normalize(cakeList[0])
+          tab.sub1 = normalize(cakeList[1])
+          tab.sub2 = normalize(cakeList[2])
+          tab.mainImg = cakeList[0] ? cakeList[0].img : ''
+          tab.subImg1 = cakeList[1] ? cakeList[1].img : ''
+          tab.subImg2 = cakeList[2] ? cakeList[2].img : ''
+          // tab.mainTag = cakeList[0] ? cakeList[0].title : ''
+          // tab.subTag1 = cakeList[1] ? cakeList[1].title : ''
+          // tab.subTag2 = cakeList[2] ? cakeList[2].title : ''
+        } else if (m.title === '电影频道') {
+          tab.main = normalize(pickByTitle(filmList, '正在热映'))
+          tab.sub1 = normalize(pickByTitle(filmList, '即将上映'))
+          tab.sub2 = normalize(pickByTitle(filmList, '影城'))
+          tab.mainImg = tab.main ? tab.main.img : ''
+          tab.subImg1 = tab.sub1 ? tab.sub1.img : ''
+          tab.subImg2 = tab.sub2 ? tab.sub2.img : ''
+          tab.mainTag = tab.main.title
+          tab.subTag1 = tab.sub1.title
+          tab.subTag2 = tab.sub2.title
+        } else if (m.title === '演出频道') {
+          tab.main = normalize(pickByTitle(performList, '必看演出'))
+          tab.sub1 = normalize(pickByTitle(performList, '即将演出'))
+          tab.sub2 = normalize(pickByTitle(performList, '演出榜单'))
+          tab.mainImg = tab.main ? tab.main.img : ''
+          tab.subImg1 = tab.sub1 ? tab.sub1.img : ''
+          tab.subImg2 = tab.sub2 ? tab.sub2.img : ''
+          tab.mainTag = tab.main.title
+          tab.subTag1 = tab.sub1.title
+          tab.subTag2 = tab.sub2.title
+        } else if (m.title === '文娱会员') {
+          // ✅ 从 string[] 改成对象数组
+          tab.fourImgs = memberList.map(i => ({ img: i.img, url: i.url || '', title: i.title }))
+        }
+
+        return tab
+      })
+    },
     rebuildMultiCategory() {
       const blocks = this.categoryBlocks.slice()
       if (this.brandCategoryBlock) blocks.push(this.brandCategoryBlock)
@@ -590,19 +641,19 @@ export default {
         return;
       }
 
-      if (idx === 0) {
-        
-        this.$router.push({ path: "/CakeView" })
-      }
-      
+      // if (idx === 0) {
 
-      if (idx === 1) {
+      //   this.$router.push({ path: "/CakeView" })
+      // }
+
+
+      if (idx === 0) {
         this.$router.push('/StoreNew');
       }
-      if (idx === 2) {
+      if (idx === 1) {
         this.$router.push('/Morediancan');
       }
-      if (idx === 3) {
+      if (idx === 2) {
         this.$router.push('/ServiceNew');
       }
 
@@ -1567,7 +1618,7 @@ export default {
             return (a.sort || 0) - (b.sort || 0)
           })
 
-          this.classList = tubiaoData.slice(0, 8)  // 前8个作为主分类
+          this.classList = tubiaoData.slice(1, 6)  // 前8个作为主分类
 
         }
       })
@@ -2325,6 +2376,7 @@ export default {
       return getIndexList().then(res => {
         if (res.code != 200) return
         const d = res.data
+        this.buildImgTabs(d)
 
         // banner
         this.bannerList = d.banner || []
@@ -2348,25 +2400,25 @@ export default {
 
         const blocks = []
 
-        const cakeList = [
-          { id: 1, name: '味多美', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
-          { id: 2, name: '巴黎贝甜', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
-          { id: 3, name: 'DQ', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
-          { id: 4, name: '元祖食品', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
-          { id: 5, name: '百果园', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
-          { id: 6, name: '爷爷不泡茶', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' }
-        ]
+        // const cakeList = [
+        //   { id: 1, name: '味多美', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
+        //   { id: 2, name: '巴黎贝甜', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
+        //   { id: 3, name: 'DQ', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
+        //   { id: 4, name: '元祖食品', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
+        //   { id: 5, name: '百果园', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
+        //   { id: 6, name: '爷爷不泡茶', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' }
+        // ]
 
-        if (cakeList.length) {
-          blocks.push({
-            type: 'cake',
-            title: '生日蛋糕',
-            desc: '| 蛋糕、饮品、甜品',
-            showMore: true,
-            banner: 'http://lh.bjyxfl.com/webIndex/imgs/dg4.png', // 替换为你截图里的左侧大图
-            list: cakeList.slice(0, 6).map(toItem)
-          })
-        }
+        // if (cakeList.length) {
+        //   blocks.push({
+        //     type: 'cake',
+        //     title: '生日蛋糕',
+        //     desc: '| 蛋糕、饮品、甜品',
+        //     showMore: true,
+        //     banner: 'http://lh.bjyxfl.com/webIndex/imgs/dg4.png', // 替换为你截图里的左侧大图
+        //     list: cakeList.slice(0, 6).map(toItem)
+        //   })
+        // }
 
         // 2. 电影频道板块（同理）
         // 如果后续接口有数据，请换成： const movieList = d.movie || []
@@ -2895,14 +2947,21 @@ export default {
     }
 
     .sortTop {
-      display: flex;
+      /* ✅ 固定5个，等宽平分整行 */
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
       align-items: center;
-      justify-content: space-between;
-      //width: 87%;
+      width: 100%;
       margin: auto;
 
+      /* 每个分类格子：图标 + 文字垂直居中 */
+      >div {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
       .iconBox {
-        width: 50px;
         width: 74%;
         margin: auto;
       }
@@ -4262,7 +4321,7 @@ export default {
     border-radius: 10px;
     padding: 10px;
     position: relative;
-    z-index: 1;
+    z-index: 19999;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
 
     /* ✅ 1. 文娱会员：四列网格布局 */
@@ -4288,6 +4347,38 @@ export default {
       }
     }
 
+    /* 🔥 核心：图片上的文字标签 */
+    .img-tag {
+      position: absolute;
+      background-color: rgba(253, 246, 234, 0.95); // 淡黄色背景
+
+      color: #B36D2D; // 棕色字体
+      font-size: 12px;
+      font-weight: bold;
+      padding: 4px 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      z-index: 5;
+      white-space: nowrap;
+    }
+
+    // 左侧大图标签：左上角，圆角气泡样式
+    .tag-left {
+      top: 0px;
+      left: 0px;
+      border-radius: 0 0 12px 0; // 左下角锐化
+      color: #ffffff;
+      background: linear-gradient(227deg, #FF7777 0%, #FE4C4D 100%);
+    }
+
+    // 右侧小图标签：左上角，普通胶囊圆角
+    .tag-right {
+      top: 0px;
+      left: 0px;
+      border-radius: 0 0 12px 0; // 四周全圆角
+      padding: 3px 8px;
+      font-size: 11px;
+    }
+
     /* ✅ 2. 左大右小布局 */
     .grid-special {
       display: flex;
@@ -4295,6 +4386,7 @@ export default {
       width: 100%;
 
       .content-left {
+        position: relative;
         flex: 1;
         border-radius: 8px;
         overflow: hidden;
@@ -4317,6 +4409,7 @@ export default {
           flex: 1;
           border-radius: 8px;
           overflow: hidden;
+          position: relative;
 
           img {
             width: 100%;

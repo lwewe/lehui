@@ -23,11 +23,11 @@
           <div class="popup">
             <div class="sortTop sortCenter">
               <div class="sortItem" v-for="item in sortList" :key="item.id"
-                @click="changeBrand(item.brand_id); bigcategory = false;">
+                @click="changeBrand(item.id); bigcategory = false;">
                 <div class="iconImg">
                   <img class="img" :src="item.image_path" alt="" />
                 </div>
-                <div class="sortText">88{{ item.name }}</div>
+                <div class="sortText">{{ item.name }}</div>
               </div>
             </div>
             <div>
@@ -52,9 +52,9 @@
       class="swiper-slide"
       v-for="(item, index) in sortList"
       :key="item.id"
-      :data-brand-id="item.brand_id"
+      :data-brand-id="item.id"
       :style="{ backgroundImage: gradientOf(index) }"
-      :class="{ 'active-brand': String(currentBrandId) === String(item.brand_id) }"
+      :class="{ 'active-brand': String(currentBrandId) === String(item.id) }"
     >
       <div class="bannerBox">
         <div class="bannerImg">
@@ -318,22 +318,29 @@ changeBrand(brandId) {
         cid: this.cid,
         flag: 1,
         page: 1,
-        limit: 99999,
+        limit: 20,
         keyword,
       })
         .then((res) => {
           this.isLoading = false;
           if (res.code === 200) {
             this.sortList = res.data.data || [];
+
+            // ✅ 默认进来选中第一个蛋糕品牌（搜索页不默认；首页带了 brand_id 时尊重传值）
+            // 注意：cake/birthday 的 brand_id 参数传的是 cake/brand 返回的 id，不是 brand_id
+            if (String(this.search) !== "1" && !this.currentBrandId && this.sortList.length > 0) {
+              this.currentBrandId = String(this.sortList[0].id);
+              this.getCakeBirthday(true);
+            }
+
             this.$nextTick(() => {
               setTimeout(() => {
                 this.getSwiper();
 
-                // ✅ 从首页带了 brand_id，滚动到对应品牌
+                // ✅ 从首页带了 brand_id / 默认第一个品牌，滚动到对应品牌（按 id 匹配）
                 if (this.currentBrandId) {
                   const idx = this.sortList.findIndex(
-                    // (item) => String(item.brand_id) === this.currentBrandId
-                    (item) => String(item.brand_id) === String(this.currentBrandId)
+                    (item) => String(item.id) === String(this.currentBrandId)
                   );
                   if (idx > -1 && this.swiper) {
                     this.swiper.slideTo(idx, 300);
@@ -345,6 +352,10 @@ changeBrand(brandId) {
         })
         .catch(() => {
           this.isLoading = false;
+          // 品牌请求失败时，兜底拉一次全部商品，避免列表空白
+          if (String(this.search) !== "1" && !this.currentBrandId) {
+            this.getCakeBirthday(true);
+          }
         });
     },
 
@@ -474,7 +485,11 @@ changeBrand(brandId) {
       if (this.$toast) this.$toast("请先选择城市");
       return;
     }
-    this.getCakeBirthday(true);
+    // 搜索页 / 从首页带了 brand_id：直接拉商品
+    // 否则等品牌列表加载后默认选中第一个品牌再拉，避免两次请求并发导致列表错乱
+    if (String(this.search) === "1" || this.currentBrandId) {
+      this.getCakeBirthday(true);
+    }
   },
   mounted() {
     if (!this.cid) return;

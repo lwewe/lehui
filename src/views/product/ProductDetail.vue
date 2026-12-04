@@ -49,7 +49,7 @@
         <div class="shopDetailText">商品详情</div>
         <div class="line"></div>
       </div>
-      <div style="font-size: 12px;">{{detail.deliverymsg}}</div>
+      <div style="font-size: 12px;">{{ detail.deliverymsg }}</div>
       <div v-if="detail.content" class="wcontent" v-html="detail.content"></div>
       <div v-else class="no-content">暂无商品详情</div>
     </div>
@@ -59,9 +59,8 @@
       <van-goods-action>
         <van-goods-action-mini-btn @click="toCart" :icon="require('../../assets/tubiao/gc.png')" text="购物车" />
         <van-goods-action-mini-btn @click="toKefu" :icon="require('../../assets/tubiao/kfz.png')" text="客服" />
-        <van-goods-action-big-btn class="goCart" :class="{ goCart2: !canBuy }" text="加入购物车"
-          @click="open('b', 1)" />
-        <van-goods-action-big-btn class="toPay" :class="{ toPay2:  !canBuy }" primary text="立即购买"
+        <van-goods-action-big-btn class="goCart" :class="{ goCart2: !canBuy }" text="加入购物车" @click="open('b', 1)" />
+        <van-goods-action-big-btn class="toPay" :class="{ toPay2: !canBuy }" primary text="立即购买"
           @click="open('c', 1)" />
       </van-goods-action>
     </div>
@@ -99,7 +98,8 @@
             <div class="number">
               <div class="title">数量</div>
               <div>
-                <van-stepper v-model="value" :min="1" />
+                <!-- <van-stepper v-model="value" :min="1" /> -->
+                <van-stepper v-model="value" :min="minBuy" />
               </div>
             </div>
           </div>
@@ -172,6 +172,25 @@ export default {
       // stock：字段缺失按有货处理；否则必须 > 0
       const stockOk = d.stock == null || d.stock === '' || Number(d.stock) > 0;
       return sellOk && stockOk;
+    },
+    rawMinBuy() {
+      const d = this.detail || {};
+      const pick = (v) => (v == null || v === '') ? null : Number(v);
+      const v1 = pick(d.lowest_buy);
+      if (v1 != null && Number.isFinite(v1)) return v1;
+      const v2 = pick(d.min_buy);
+      if (v2 != null && Number.isFinite(v2)) return v2;
+      return 0;
+    },
+
+    // ✅ 真正有起购：> 1
+    hasMinBuy() {
+      return this.rawMinBuy > 1;
+    },
+
+    // ✅ 最终下限（无起购为 1）
+    minBuy() {
+      return this.hasMinBuy ? Math.ceil(this.rawMinBuy) : 1;
     }
   },
   methods: {
@@ -203,6 +222,11 @@ export default {
         return;
       }
 
+            // ✅ 起购校验
+      if (this.hasMinBuy && Number(this.value) < this.minBuy) {
+        this.$toast(`最低起购量为 ${this.minBuy}，请调整购买数量`);
+        return;
+      }
       // 2. 组装参数
       let params = {
         product_id: Number(this.detail.id),     // 商品ID
@@ -266,6 +290,11 @@ export default {
       // if (this.detail.stock == 0) { this.$toast("该商品不可售"); return }
       if (id == 1 && !this.canBuy) { this.$toast("该商品不可售"); return }
 
+
+      if (id == 1 && this.hasMinBuy && Number(this.value) < this.minBuy) {
+        this.value = this.minBuy
+      }
+
       this.showAll = true
       this.status = status
     },
@@ -290,6 +319,11 @@ export default {
         return;
       }
 
+            // ✅ 起购校验
+      if (this.hasMinBuy && Number(this.value) < this.minBuy) {
+        this.$toast(`最低起购量为 ${this.minBuy}，请调整购买数量`);
+        return;
+      }
       // 3. 组装参数
       let params = {
         product_id: Number(this.detail.id),     // 商品ID
@@ -403,7 +437,7 @@ export default {
         }
       })
     },
-    
+
     getAddressList() {
       addressList().then(res => {
         if (res.code == 200) {

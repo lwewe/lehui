@@ -152,7 +152,7 @@
 </template>
 
 <script>
-import { getCakeIndex, getCakeBirthday } from "@/api/lehuicake";
+import { getCakeIndex, getCakeBirthday,getCakeSyProduct } from "@/api/lehuicake";
 import City from "@/components/Citycake.vue";
 
 export default {
@@ -160,19 +160,9 @@ export default {
   components: { City },
   data() {
     return {
-      currentFoodTab: 'recommend', // 默认选中“美味推荐”
-    foodTabs: [
-      { id: 'recommend', title: '美味推荐', desc: '吃货必备' },
-      { id: 'cake', title: '生日蛋糕', desc: '欢聚畅享' },
-      { id: 'bread', title: '面包饼干', desc: '早餐搭配' },
-      { id: 'snack', title: '休闲零食', desc: '茶歇必备' },
-      
-    ],
-      threeImages: [
-        'http://lh.bjyxfl.com/webIndex/imgs/dg1.png', // 左侧大图
-        'http://lh.bjyxfl.com/webIndex/imgs/dg2.png',   // 右上小图
-        'http://lh.bjyxfl.com/webIndex/imgs/dg3.png'  // 右下小图
-      ],
+      currentFoodTab: '',       // 当前选中的分类ID（接口 classify 的 id），默认取第一个
+      foodTabs: [],             // 分类Tab，来自接口 data.classify
+      threeImages: [],          // 三图，来自接口 data.datu 的 img
       currentCityId: '',
       searchValue: "",
       show: false,
@@ -221,17 +211,18 @@ export default {
     }
   },
   methods: {
-     switchFoodTab(tabId) {
-    if (this.currentFoodTab === tabId) return; // 防止重复点击
-    this.currentFoodTab = tabId;
-    
-    // 这里可以触发数据请求，比如：
-    // this.page = 1;
-    // this.shopList = [];
-    // this.getGoodPickByCategory(tabId);
-    
-    console.log('切换到了:', tabId);
-  },
+    switchFoodTab(tabId) {
+      if (this.currentFoodTab === tabId) return; // 防止重复点击
+      this.currentFoodTab = tabId;
+
+      // 切换分类：重置分页并带上 fid 重新拉取商品
+      this.pageno = 1;
+      this.isScroll = false;
+      this.productList = [];
+      this.getCakeProduct(1);
+
+      console.log('切换到了分类:', tabId);
+    },
     handleThreeClick(index) {
       console.log(index)
       if (index == 0) {
@@ -316,6 +307,21 @@ export default {
           this.couponsList = data.coupons_list || [];
           this.noticeText = data.gonggao ? data.gonggao.gonggao : '';
 
+          // 三图：取 datu 的前 3 张 img
+          this.threeImages = (data.datu || []).slice(0, 3).map(item => item.img).filter(Boolean);
+
+          // 分类Tab：classify -> { id, title, desc }，desc 用 xtitle
+          this.foodTabs = (data.classify || []).map(item => ({
+            id: item.id,
+            title: item.title,
+            desc: item.xtitle
+          }));
+
+          // 默认选中第一个分类
+          if (this.foodTabs.length > 0 && !this.currentFoodTab) {
+            this.currentFoodTab = this.foodTabs[0].id;
+          }
+
           this.isCityId = false
           // 获取完基础数据后加载商品
           this.getCakeProduct(1)
@@ -328,10 +334,19 @@ export default {
       if (this.isLoading) return;
       this.isLoading = true;
 
-      getCakeBirthday({ keyword: this.searchValue, cid: this.cid, type: this.currentType, page: pageno, limit: 10 }).then(res => {
+      // 首页分类商品走 syproduct，带当前分类 id 作为 fid；搜索时仍走原搜索接口
+      const isSearch = !!this.searchValue;
+      const request = isSearch
+        ? getCakeBirthday({ keyword: this.searchValue, cid: this.cid, type: this.currentType, page: pageno, limit: 10 })
+        : getCakeSyProduct({ cid: this.cid, fid: this.currentFoodTab, page: pageno, limit: 10 });
+
+      request.then(res => {
         this.isLoading = false
         if (res.code == 200) {
-          const list = res.data.data || []
+          // syproduct 返回 data.product_list.data；搜索接口返回 data.data
+          const list = isSearch
+            ? (res.data.data || [])
+            : ((res.data.product_list && res.data.product_list.data) || [])
           if (list.length === 0) {
             this.isScroll = true
             return

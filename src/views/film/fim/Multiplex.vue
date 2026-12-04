@@ -259,6 +259,7 @@ export default {
     },
 
     getCity(cityName) {
+       cityName = (cityName || "").replace(/市$/, "");
       getCityList({ keyword: cityName }).then(res => {
         const allCities = res.data || [];
         const target = allCities.find(c => c.name === cityName)
