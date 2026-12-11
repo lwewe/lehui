@@ -53,20 +53,21 @@
       </div>
     </div>
 
-    <!-- 电影取票码 + 二维码（出票成功才有） -->
+         <!-- 电影取票码 + 二维码（出票成功才有） -->
+        <!-- 二维码取票：每张票一组（取票号 + 对应二维码） -->
     <div class="addressBox addressBox2" v-if="ticketCodes.length > 0">
-      <div class="itemTitle">取票码</div>
-      <div class="code-box" @click="copyText(codeText)">
-        <!-- <span class="code-text">
-          <span class="code-val" v-for="(code, idx) in ticketCodes" :key="idx">{{ code.value }}</span>
-        </span> -->
-        <!-- <span class="copy-icon">复制</span> -->
-      </div>
+      <div class="itemTitle">二维码取票</div>
       <div class="qr-wrap" v-for="(qr, index) in qrDataUrls" :key="index">
-        <img :src="qr" class="qr-img" alt="取票二维码" />
+        <div class="qr-code-num" @click="copyText(ticketCodes[index] && ticketCodes[index].value)">
+          取票号：{{ ticketCodes[index] ? ticketCodes[index].value : '' }}
+          
+        </div>
+        <img v-if="qr" :src="qr" class="qr-img" alt="取票二维码" />
         <div class="qr-tip">请到影院取票机 / 柜台扫码取票</div>
       </div>
     </div>
+
+
 
     <!-- 订单信息 -->
     <div class="addressBox addressBox2" v-if="detail.order_show">
@@ -95,21 +96,21 @@
         <div class="shopPrice">
           <div class="shopPriceText">订单状态</div>
           <div class="price" :style="{ color: getStatusName(detail.order_show.orderstatus).color }">
-            {{ getStatusName(detail.order_show.orderstatus).text }}
+            {{ getStatusName(detail.order_show.orderstatus).text }} <span style="font-size: 12px;">( {{ detail.order_show.quantity }} )张</span>
           </div>
         </div>
-<!-- 新增：快递信息，有值才显示 -->
-<div class="shopPrice" v-if="detail.order_show.expressName || detail.order_show.expressCode">
-  <div class="shopPriceText">快递公司</div>
-  <div class="price">{{ detail.order_show.expressName || detail.order.expressName }}</div>
-</div>
-<div class="shopPrice" v-if="detail.order_show.expressCode || detail.order.expressCode">
-  <div class="shopPriceText">快递单号</div>
-  <div class="price" @click="copyText(detail.order_show.expressCode || detail.order.expressCode)">
-    {{ detail.order_show.expressCode || detail.order.expressCode }} 
-    <span class="copy-icon">复制</span>
-  </div>
-</div>
+        <!-- 新增：快递信息，有值才显示 -->
+        <div class="shopPrice" v-if="detail.order_show.expressName || detail.order_show.expressCode">
+          <div class="shopPriceText">快递公司</div>
+          <div class="price">{{ detail.order_show.expressName || detail.order.expressName }}</div>
+        </div>
+        <div class="shopPrice" v-if="detail.order_show.expressCode || detail.order.expressCode">
+          <div class="shopPriceText">快递单号</div>
+          <div class="price" @click="copyText(detail.order_show.expressCode || detail.order.expressCode)">
+            {{ detail.order_show.expressCode || detail.order.expressCode }}
+            <span class="copy-icon">复制</span>
+          </div>
+        </div>
         <div class="shopPrice">
           <div class="shopPriceText">支付金额</div>
           <div class="price price1"><span style="font-size: 10px;">￥</span>
@@ -119,6 +120,11 @@
         </div>
       </div>
     </div>
+<!-- 取票短信（放在取票须知上面） -->
+<div class="addressBox addressBox2" v-if="smsText">
+  <div class="itemTitle">取票信息</div>
+  <div class="notice-content">{{ smsText }}</div>
+</div>
 
     <!-- 电影取票须知（专属） -->
     <div class="addressBox addressBox2" v-if="isFilm && detail.single">
@@ -155,6 +161,11 @@ export default {
     }
   },
   computed: {
+    smsText() {
+  const os = (this.detail && this.detail.order_show) || {};
+  const od = (this.detail && this.detail.order) || {};
+  return os.smscontent || od.smscontent || '';
+},
     // 多个取票码用 | 拼接展示（如 8652026|84811）
     codeText() {
       return this.ticketCodes.map(c => c.value).join('|');
@@ -285,11 +296,14 @@ export default {
         qrContents = [this.ticketCodes.map(c => c.value).join('|')];
       }
 
-      qrContents.forEach(text => {
+            // 按索引填充，保证二维码和取票码顺序一一对应
+      this.qrDataUrls = new Array(qrContents.length).fill('');
+      qrContents.forEach((text, index) => {
         QRCode.toDataURL(text, { width: 200, margin: 1 })
-          .then(url => { this.qrDataUrls.push(url); })
+          .then(url => { this.$set(this.qrDataUrls, index, url); })
           .catch(err => console.error(err));
       });
+
     },
     fetchFilmDetail(id) {
       getOrderDetail({ id }).then(res => {
@@ -310,7 +324,7 @@ export default {
       getPerOrderDetail({ id }).then(res => {
         this.loadingflag = false
         if (res.code == 200) {
-          
+
 
           this.detail = res.data;
 
@@ -497,4 +511,13 @@ export default {
   color: #999;
   margin-top: 8px;
 }
+
+
+.qr-code-num {
+  font-size: 12px;
+ 
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+
 </style>

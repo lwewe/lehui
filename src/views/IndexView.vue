@@ -2480,6 +2480,12 @@ export default {
     },
     handleMultiCategoryClick(item) {
       console.log(item)
+      if (item.id === 117) {
+        this.$toast('测试中~');
+        return
+      }
+      console.log('==============')
+
       // return false
       // 品牌专区：item.id 是 brand_id，会和下面的硬编码 id 撞车，必须先分流
       if (item.type === 'brand') {

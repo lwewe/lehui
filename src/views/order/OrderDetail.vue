@@ -16,8 +16,9 @@
               <span class="phone">{{ detail.delivery.phone }}</span>
             </div>
             <div class="addressDetail">
-              {{ detail.delivery.province_name }}{{ detail.delivery.city_name }}{{ detail.delivery.county_name }}{{ detail.delivery.addr }}
-               <!-- {{ detail.delivery.detail }} -->
+              {{ detail.delivery.province_name }}{{ detail.delivery.city_name }}{{ detail.delivery.county_name }}{{
+                detail.delivery.addr }}
+              <!-- {{ detail.delivery.detail }} -->
             </div>
           </div>
         </div>
@@ -52,9 +53,10 @@
 
     <!-- 快递信息（仅普通订单展示，支持多包裹） -->
     <div class="addressBox addressBox2" v-if="thimg != 1 && expressList.length > 0">
-      <div class="itemTitle">
-        快递信息
-        <!-- <span v-if="detail.third_party_status" class="express-tip">（{{ detail.third_party_status }}）</span> -->
+      <div class="itemTitle" style="display: flex;align-items: center;justify-content: space-between;">
+        <span>快递信息</span>
+         
+        <span style="font-size: 12px;color: #666;" @click="goLogistics(detail.id, detail.delivery)">查看物流</span>
       </div>
       <div class="orderInfo">
         <div class="shopPrice" v-for="(exp, index) in expressList" :key="index">
@@ -68,13 +70,15 @@
 
     <!-- 订单信息（通用） -->
     <div class="addressBox addressBox2">
-      <div class="itemTitle df jcsb"><span>订单信息</span> <span v-if="detail.status_name" class="fs12 cl8">{{ detail.status_name }}</span></div>
+      <div class="itemTitle df jcsb"><span>订单信息</span> <span v-if="detail.status_name" class="fs12 cl8">{{
+        detail.status_name }}</span></div>
       <div class="orderInfo">
 
         <!-- 通用：订单号 -->
         <div class="shopPrice">
           <div class="shopPriceText">订单号</div>
-          <div class="price" @click="copyText(detail.order_no)">{{ detail.order_no }} <span class="copy-icon">复制</span></div>
+          <div class="price" @click="copyText(detail.order_no)">{{ detail.order_no }} <span class="copy-icon">复制</span>
+          </div>
         </div>
 
         <!-- 通用：下单时间 -->
@@ -113,15 +117,26 @@
 
       </div>
     </div>
-<div class="addressBox addressBox2" v-if="paymentList.length > 0">
-  <div class="itemTitle">支付信息</div>
-  <div class="orderInfo">
-    <div class="shopPrice" v-for="(item, i) in paymentList" :key="i">
-      <div class="shopPriceText">{{ item.payName }}</div>
-      <div class="price"><span style="font-size:10px;">￥</span>{{ item.price }}</div>
+    <div class="addressBox addressBox2" v-if="paymentList.length > 0">
+      <div class="itemTitle">支付信息</div>
+      <div class="orderInfo">
+        <div class="shopPrice" v-for="(item, i) in paymentList" :key="i">
+          <div class="shopPriceText">{{ item.payName }}</div>
+          <div class="price"><span style="font-size:10px;">￥</span>{{ item.price }}</div>
+        </div>
+      </div>
     </div>
-  </div>
-</div>
+    <div class="addressBox addressBox2" v-if="detail.after_sale_return_logistics_no">
+      <div class="itemTitle">退货单号</div>
+      <div class="orderInfo">
+        <div class="shopPrice">
+          <div class="shopPriceText">{{ detail.after_sale_return_logistics_no }}</div>
+          <div style="font-size: 12px;"> {{ detail.after_sale_return_express_name }}</div>
+
+        </div>
+      </div>
+    </div>
+
 
     <!-- 卡券信息（通用） -->
     <div class="addressBox addressBox2" v-if="detail.card_info && detail.card_info.length > 0">
@@ -141,7 +156,7 @@
         <img class="img" src="../../assets/kf.png" alt="">
       </div>
     </div>
-    
+
   </div>
 </template>
 
@@ -210,7 +225,21 @@ export default {
     }
   },
   methods: {
-     getPayName(id) {
+    goLogistics(orderId, delivery) {
+  if (!orderId) {
+    this.$toast('暂无物流信息')
+    return
+  }
+  this.$router.push({
+    path: '/shipInfo',
+    query: {
+      id: orderId,
+      address: JSON.stringify(delivery || {})   // 只要 JSON.stringify，不要 encodeURIComponent
+    }
+  })
+},
+
+    getPayName(id) {
       const map = {
         wx: '微信支付', wxpay: '微信支付', weixin: '微信支付',
         1: '乐汇卡', 20: '福利卡', 23: '福利卡'
@@ -282,7 +311,7 @@ export default {
             this.$toast(res.msg || '取消失败')
           }
         })
-      }).catch(() => {})
+      }).catch(() => { })
     },
     goPay() {
       this.$router.push({ path: "/payOrder", query: { id: this.detail.id } })
@@ -335,32 +364,181 @@ export default {
 </script>
 
 <style scoped lang="less">
-.copy-text { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
-.copy-icon { font-size: 11px; color: #DA0200; border: 1px solid #DA0200; border-radius: 3px; padding: 0 3px; line-height: 14px; }
-.location { background-color: #F0F0F0; padding: 10px; min-height: 100vh; box-sizing: border-box; padding-bottom: 80px; }
-.addressBox { padding: 13px 10px; background-color: white; border-radius: 10px; }
-.addressBox .address { display: flex; align-items: center; justify-content: space-between; }
-.addressBox .addressIcon { width: 20px; }
-.addressBox .phone { padding-left: 10px; font-size: 12px; color: #797979; }
-.addressBox .addressDetail { font-size: 13px; font-weight: bold; margin-top: 3px; }
-.addressBox .userName { font-size: 15px; font-weight: bold; }
-.addressBox .leftBox { display: flex; align-items: center; gap: 5px; }
-.addressBox2 { margin-top: 10px; padding: 13px 15px 15px; }
-.itemTitle { font-weight: bold; font-size: 15px; }
-.express-tip { font-size: 12px; font-weight: normal; color: #999; margin-left: 4px; }
-.orderInfo .shopPrice { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
-.orderInfo .shopPriceText { color: #828282; font-size: 14px; }
-.orderInfo .price { font-size: 14px; font-weight: bold; }
-.orderInfo .price1 { color: #C93F3D; }
-.shopInfo { margin-top: 15px; display: flex; align-items: flex-start; gap: 10px; }
-.shopInfo .shopImg { width: 77px; }
-.shopInfo .nameBox { width: 73%; }
-.shopInfo .shopName { font-size: 14px; font-weight: bold; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; -webkit-line-clamp: 2; }
-.shopInfo .can { margin-top: 13px; font-size: 13px; color: #979797; }
-.shopInfo .all { font-size: 13px; display: flex; align-items: center; justify-content: space-between; margin-top: 15px; }
-.shopInfo .price { color: #C63532; font-weight: bold; font-size: 15px; }
-.shopInfo .number { color: #989898; }
-.th-img-fallback { border-radius: 10px; font-size: 12px; text-align: center; background: #f3f3f3; display: inline-block; width: 100%; height: 80px; line-height: 80px; }
-.service { background-color: white; color: #5b5a5a; font-size: 13px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; margin-top: 10px; }
-.service .serviceBox { width: 18px; padding-top: 1px; }
+.copy-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.copy-icon {
+  font-size: 11px;
+  color: #DA0200;
+  border: 1px solid #DA0200;
+  border-radius: 3px;
+  padding: 0 3px;
+  line-height: 14px;
+}
+
+.location {
+  background-color: #F0F0F0;
+  padding: 10px;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding-bottom: 80px;
+}
+
+.addressBox {
+  padding: 13px 10px;
+  background-color: white;
+  border-radius: 10px;
+}
+
+.addressBox .address {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.addressBox .addressIcon {
+  width: 20px;
+}
+
+.addressBox .phone {
+  padding-left: 10px;
+  font-size: 12px;
+  color: #797979;
+}
+
+.addressBox .addressDetail {
+  font-size: 13px;
+  font-weight: bold;
+  margin-top: 3px;
+}
+
+.addressBox .userName {
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.addressBox .leftBox {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.addressBox2 {
+  margin-top: 10px;
+  padding: 13px 15px 15px;
+}
+
+.itemTitle {
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.express-tip {
+  font-size: 12px;
+  font-weight: normal;
+  color: #999;
+  margin-left: 4px;
+}
+
+.orderInfo .shopPrice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+.orderInfo .shopPriceText {
+  color: #828282;
+  font-size: 14px;
+}
+
+.orderInfo .price {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.orderInfo .price1 {
+  color: #C93F3D;
+}
+
+.shopInfo {
+  margin-top: 15px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.shopInfo .shopImg {
+  width: 77px;
+}
+
+.shopInfo .nameBox {
+  width: 73%;
+}
+
+.shopInfo .shopName {
+  font-size: 14px;
+  font-weight: bold;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+}
+
+.shopInfo .can {
+  margin-top: 13px;
+  font-size: 13px;
+  color: #979797;
+}
+
+.shopInfo .all {
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 15px;
+}
+
+.shopInfo .price {
+  color: #C63532;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.shopInfo .number {
+  color: #989898;
+}
+
+.th-img-fallback {
+  border-radius: 10px;
+  font-size: 12px;
+  text-align: center;
+  background: #f3f3f3;
+  display: inline-block;
+  width: 100%;
+  height: 80px;
+  line-height: 80px;
+}
+
+.service {
+  background-color: white;
+  color: #5b5a5a;
+  font-size: 13px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 15px;
+  margin-top: 10px;
+}
+
+.service .serviceBox {
+  width: 18px;
+  padding-top: 1px;
+}
 </style>

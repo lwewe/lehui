@@ -131,3 +131,66 @@ export function wxPayNotify(data) {
 export function filmPushOrder(data) {
     return setaxios.post('/film/pushorder', data)
 }
+
+
+
+
+// 会员卡券首页
+export function kaquanIndex(data) {
+    return setaxios.post('/kaquan/index', data)
+}
+
+// 卡券品牌
+export function kaquanBrand(data) {
+    return setaxios.post('/kaquan/brand', data)
+}
+
+// 卡券列表
+export function kaquanList(data) {
+    return setaxios.post('/kaquan/list', data)
+}
+
+// 文娱列表
+export function kaquanWenyu(data) {
+    return setaxios.post('/kaquan/wenyu', data)
+}
+
+// 卡券详情
+export function kaquanShow(data) {
+    return setaxios.post('/kaquan/show', data)
+}
+
+// 生活服务
+export function kaquanShfw(data) {
+    return setaxios.post('/kaquan/shfw', data)
+}
+
+// 生活服务详细页
+export function kaquanDetails(data) {
+    return setaxios.post('/kaquan/details', data)
+}
+
+// 福利卡列表
+export function kaquanCardlist(data) {
+    return setaxios.post('/kaquan/cardlist', data)
+}
+
+// 立即支付-计算卡是否够支付
+export function kaquanPayDate(data) {
+    return setaxios.post('/kaquan/pay_date', data)
+}
+
+// 福利卡支付
+export function kaquanFlkpay(data) {
+    return setaxios.post('/kaquan/flkpay', data)
+}
+
+// 微信支付
+export function kaquanWxpay(data) {
+    return setaxios.post('/kaquan/wxpay', data)
+}
+
+// 支付完成后检测
+export function kaquanPaySuccess(data) {
+    return setaxios.post('/kaquan/pay_success', data)
+}

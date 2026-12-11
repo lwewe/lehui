@@ -1,26 +1,21 @@
 <template>
   <div class="bg">
     <div class="banner" v-if="topImg">
-        <img :src="topImg" class="topImg" alt="便民服务" @click="handleBannerClick">
-      </div>
+      <img :src="topImg" class="topImg" alt="便民服务" @click="handleBannerClick">
+    </div>
     <div class="content-bg">
-      
+
       <!-- 1. 顶部 Banner -->
-      
+
 
       <!-- 2. 便民服务 列表 -->
       <div class="service-list">
-        <div 
-          class="service-card" 
-          v-for="(item, index) in serviceList" 
-          :key="item.id"
-          @click="handleItemClick(item)"
-        >
+        <div class="service-card" v-for="(item, index) in serviceList" :key="item.id" @click="handleItemClick(item)">
           <!-- 左侧图标 -->
           <div class="icon-box">
             <img :src="item.img" alt="icon" class="icon-img">
           </div>
-          
+
           <!-- 右侧文字区 -->
           <div class="info-box">
             <div class="title">{{ item.title }}</div>
@@ -29,10 +24,10 @@
               {{ getSubTitle(item.title) }}
             </div>
           </div>
-          
+
           <!-- 右侧箭头 -->
           <div class="arrow-box">
-            
+
             <img src="../../assets/yj/r.png" alt="icon" style="width: 10px;" class="icon-img">
           </div>
         </div>
@@ -70,15 +65,15 @@ export default {
       try {
         // ✅ 改为直接调用引入的 getIndexService
         const res = await getIndexService()
-        
+
         if (res.code === 200) {
           const data = res.data
-          
+
           // 1. 设置 Banner
           if (data.banner && data.banner.img) {
             this.topImg = data.banner.img
           }
-          
+
           // 2. 设置列表数据
           this.serviceList = data.service || []
         }
@@ -90,20 +85,24 @@ export default {
     // 副标题匹配规则
     getSubTitle(title) {
       const map = {
+        '团油': '加油不用等，团油一键付',
         '途虎养车': '养车洗车，一站搞定',
         '中石化/油': '出示展码付，立享专属折扣',
         '鲜花配送': '鲜花速递，传递心意不等待',
         '特惠打车': '首单立减，随时叫车',
         '特惠酒店': '全国酒店，低价预定'
       }
-      return map[title] || '为您提供优质服务'
+      return map[title] || '为您提供服务'
     },
 
     // 列表卡片点击事件
     handleItemClick(item) {
       console.log("点击了服务卡片:", item);
       const id = Number(item.id);
-
+      if (id === 117) {
+        this.$toast('测试中~');
+        return
+      }
       // 优先判断接口返回的自定义 url
       if (item.url && item.url !== '#' && item.url !== '1') {
         if (item.url.startsWith('/')) {
@@ -116,17 +115,17 @@ export default {
 
       // 根据 ID 匹配免密登录方法 (基于你首页的逻辑)
       if (id === 85 || item.title === '途虎养车') {
-        this.$router.push({ path: "/TuhuZone" }); 
+        this.$router.push({ path: "/TuhuZone" });
         return;
       }
       if (id === 87 || item.title === '中石化/油') return this.goToZhongshihua();
-      if (id === 86 || item.title === '鲜花配送') { 
-        this.$router.push({ path: "/FlowerZone" }); 
-        return; 
+      if (id === 86 || item.title === '鲜花配送') {
+        this.$router.push({ path: "/FlowerZone" });
+        return;
       }
       if (id === 88 || item.title === '特惠打车') return this.goToDache();
       if (id === 89 || item.title === '特惠酒店') return this.goToJiudian();
-      
+
       console.warn('该图标暂无配置跳转逻辑');
     },
 
@@ -141,9 +140,9 @@ export default {
         this.$toast.loading({ message: '正在跳转中石化...', forbidClick: true, duration: 0 });
         const res = await getZhongshihuaLoginUrl();
         this.$toast.clear();
-        if (res.code === 200 && res.data && res.data.h5Url) { window.location.href = res.data.h5Url; } 
+        if (res.code === 200 && res.data && res.data.h5Url) { window.location.href = res.data.h5Url; }
         else { this.$toast.fail(res.msg || '获取链接失败'); }
-      } catch (error) { this.$toast.clear(); this.$toast.fail('跳转失败'); } 
+      } catch (error) { this.$toast.clear(); this.$toast.fail('跳转失败'); }
       finally { this.isGettingLocation = false; }
     },
 
@@ -153,9 +152,9 @@ export default {
         this.$toast.loading({ message: '正在跳转打车...', forbidClick: true, duration: 0 });
         const res = await getDacheLoginUrl();
         this.$toast.clear();
-        if (res.code === 200 && res.data && res.data.h5Url) { window.location.href = res.data.h5Url; } 
+        if (res.code === 200 && res.data && res.data.h5Url) { window.location.href = res.data.h5Url; }
         else { this.$toast.fail(res.msg || '获取链接失败'); }
-      } catch (error) { this.$toast.clear(); this.$toast.fail('跳转失败'); } 
+      } catch (error) { this.$toast.clear(); this.$toast.fail('跳转失败'); }
       finally { this.isGettingLocation = false; }
     },
 
@@ -165,9 +164,9 @@ export default {
         this.$toast.loading({ message: '正在跳转酒店...', forbidClick: true, duration: 0 });
         const res = await getJiudianLoginUrl();
         this.$toast.clear();
-        if (res.code === 200 && res.data && res.data.h5Url) { window.location.href = res.data.h5Url; } 
+        if (res.code === 200 && res.data && res.data.h5Url) { window.location.href = res.data.h5Url; }
         else { this.$toast.fail(res.msg || '获取链接失败'); }
-      } catch (error) { this.$toast.clear(); this.$toast.fail('跳转失败'); } 
+      } catch (error) { this.$toast.clear(); this.$toast.fail('跳转失败'); }
       finally { this.isGettingLocation = false; }
     }
   }
@@ -176,7 +175,7 @@ export default {
 
 <style scoped lang="less">
 .bg {
- background: linear-gradient( 180deg, #C5DFFA 0%, rgba(247,248,250,0) 100%);
+  background: linear-gradient(180deg, #C5DFFA 0%, rgba(247, 248, 250, 0) 100%);
   width: 100%;
   min-height: 100vh;
 }
@@ -189,7 +188,7 @@ export default {
 .banner {
   width: 100%;
   margin-bottom: 2px;
-  
+
   .topImg {
     width: 100%;
     display: block;
@@ -201,7 +200,8 @@ export default {
 .service-list {
   display: flex;
   flex-direction: column;
-  gap: 12px; /* 卡片之间的垂直间距 */
+  gap: 12px;
+  /* 卡片之间的垂直间距 */
 }
 
 /* 单个服务卡片 */

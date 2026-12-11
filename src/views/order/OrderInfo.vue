@@ -65,12 +65,13 @@
 
                     <div class="express-action">
                       <div class="status" :class="getStatusClass(sub.status)">
-                        {{ sub.status_name }}**
+                        {{ sub.status_name }}
                       </div>
                       <!-- <span class="express-text">{{ goods.express_company || '快递' }} <span v-if="goods.express_no">({{
             goods.express_no }})</span></span> -->
                       <span v-if="goods.express_no" @click.stop="goLogistics(goods.order_id, goods.delivery)"
                         class="logistics-btn">查看物流</span>
+                      <!-- {{ sub.platform }} -->
                     </div>
 
                   </div>
@@ -100,8 +101,20 @@
                     <div class="title">{{ goods.title }} <span class="fs12 cl8"
                         v-if="[19, 20].includes(Number(item.platform))">已支付</span></div>
                   </template>
-                  <template v-if="[19, 20].includes(Number(item.platform))">
+                  <template v-if="[20].includes(Number(item.platform))">
                     <div class="df jcsb fs12">{{ goods.title }} <span class="fs12 cl8">已支付</span></div>
+                  </template>
+                  <template v-if="[19].includes(Number(item.platform))">
+                    <div class="df jcsb fs12">{{ goods.title }}
+                      <!-- <span class="fs12 cl8">{{ item.order_list?.[0]?.state }}-{{ item.order_list?.[0]?.dg_status }}</span> -->
+                      <span class="fs12 cl8">
+                        <span v-if="(item.order_list?.[0]?.flag == 4)"> {{ getDgStateText(item.order_list?.[0]?.state)
+                        }}</span>
+                        <template v-if="(item.order_list?.[0]?.flag == 3)">
+                          {{ getDgStatusText(item.order_list?.[0]?.dg_status) }}
+                        </template>
+                      </span>
+                    </div>
                   </template>
                   <template v-if="[15, 16].includes(Number(item.platform))">
                     <div class="fs12 df jcsb ">
@@ -212,6 +225,7 @@
                   <button
                     v-if="!item.isGroup && item.platform != 21 && item.platform != 15 && item.platform != 16 && item.platform != 17 && item.platform != 18"
                     class="btn" @click.stop="handleAction('viewLogistics', item, $event)">查看物流</button>
+                  <button class="btn" @click.stop="orderConfirms(item, $event)" v-if="item.platform == 2">确认收货</button>
 
                 </template>
                 <template v-else-if="item.status === 7 || item.status === 'used'">
@@ -266,10 +280,11 @@
 </template>
 
 <script>
-import { orderList, orderCancel } from "@/api/lhjdtm";
+import { orderList, orderCancel, orderConfirm } from "@/api/lhjdtm";
 import { cancelLockOrder } from "@/api/lehuifilm";
 import { PerformUnlockSeat } from "@/api/lehuiperform";
 import { getPlatformName } from '@/utils/platform'
+import ConfirmOrder from "./ConfirmOrder.vue";
 
 export default {
   name: "OrderList",
@@ -338,6 +353,24 @@ export default {
     }
   },
   methods: {
+    getDgStateText(state) {
+      const map = {
+        0: '待确认',
+        1: '未发货',
+        2: '已发货',
+        3: '已完成',
+        4: '已取消'
+      };
+      return map[Number(state)] ?? '未知状态';
+    },
+    getDgStatusText(status) {
+      const map = {
+        1: '已分配',
+        2: '已配送',
+        4: '已取消'
+      };
+      return map[Number(status)] ?? '';
+    },
     goLogistics(orderId, delivery) {
       if (!orderId) {
         this.$toast('暂无物流信息');
@@ -748,7 +781,33 @@ export default {
       });
       return;
     },
+    orderConfirms(item, event) {
+      if (event && event.stopPropagation) event.stopPropagation()
 
+      const isGroup = item.isGroup;
+      const targetGroupId = isGroup ? (item.group_id || item.groupList[0].group_id) : null;
+      const targetId = item.id;
+      console.log(targetGroupId)
+      console.log(targetId)
+      
+      this.$dialog.confirm({
+        title: '确认收货',
+        message: '确定要收货本订单吗？',
+        confirmButtonColor: 'red'
+      }).then(() => {
+        // ✅ 组合单传 group_id，普通单传 id
+        const cancelParams = isGroup ? { group_id: targetGroupId } : { id: targetId };
+
+        orderConfirm(cancelParams).then(res => {
+          if (res.code == 200) {
+            this.$toast(res.msg)
+            this.fetchOrderList()
+          } else {
+            this.$toast(res.msg)
+          }
+        })
+      }).catch(() => { })
+    },
     handleAction(action, item, event) {
       if (event && event.stopPropagation) event.stopPropagation()
 

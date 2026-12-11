@@ -114,7 +114,10 @@ export default {
     handleItemClick(item) {
       console.log("点击了卡片，ID:", item.id, "名称:", item.title);
       const id = Number(item.id);
-
+      if (id === 118 || id === 119 || id ===120 ) {
+        this.$toast('测试中~');
+        return
+      }
       // 如果后台配置了自定义跳转链接，优先走链接
       if (item.url && item.url !== '#' && item.url !== '1') {
         if (item.url.startsWith('/')) {
@@ -130,13 +133,13 @@ export default {
       if (id === 93) return this.goToTuangou();
       if (id === 92) return this.goToElemaLoginshangcheng();
       if (id === 90) { this.$router.push({ path: "/HemaFresh" }); return; }
-     
+
       if (id === 16) return this.goToXiaoxiang();
-      if (id === 17)  {this.$router.push('/StoreNewhm'); return } //return this.goToHemashangcheng();
+      if (id === 17) { this.$router.push('/StoreNewhm'); return } //return this.goToHemashangcheng();
       if (id === 18) return this.goToYonghuiLogin();
       if (id === 19) return this.goToDingdongLogin();
-  
-       
+
+
       if (id === 95) return this.goToJdJiazheng();
       if (id === 94) return this.goToJuheShangchao();
 
@@ -145,7 +148,7 @@ export default {
         this.$router.push({ path: "/TuhuZone" });
         return;
       }
-     
+
       if (id === 33) {
         this.$router.push({ path: 'TmallSupermarket' }); // 或用 path: '/TmallSupermarket'
         return;

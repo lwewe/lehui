@@ -90,9 +90,9 @@
         <div v-if="item.lockerCode" style="font-size: 13px; color: #666; margin-top: 4px;">
           取餐柜：{{ item.lockerCode }}
         </div>
-        <div v-if="item.orderPhone" style="font-size: 13px; color: #666; margin-top: 4px;">
+        <!-- <div v-if="item.orderPhone" style="font-size: 13px; color: #666; margin-top: 4px;">
           手机尾号：{{ item.orderPhone }}
-        </div>
+        </div> -->
         <img v-if="item.qrData" :src="item.qrData" alt="取餐二维码"
              style="width: 140px; height: 140px; margin-top: 10px;" />
       </div>

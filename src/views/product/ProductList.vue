@@ -25,7 +25,7 @@
 
         <!-- ✅ 固定在最右侧的「全部」：点一下展开/收起全部分类面板 -->
         <div class="bar-all-btn top-all-btn" :class="{ active: activeTopId === 0 }" @click="toggleCategoryPanel('top')">
-          
+
           <span>全部</span>
           <img src="../../assets/dw.png" style="width: 10px;" alt="">
           <!-- <van-icon name="apps-o" size="20px" /> -->
@@ -69,16 +69,17 @@
           </div>
 
           <!-- ✅ 固定在最右侧的「全部」：点一下展开/收起当前一级下的全部分类 -->
-          <div class="bar-all-btn sub-all-btn" :class="{ active: activeSubId === 0 }" @click="toggleCategoryPanel('sub')">
-             <span>全部</span>
+          <div class="bar-all-btn sub-all-btn" :class="{ active: activeSubId === 0 }"
+            @click="toggleCategoryPanel('sub')">
+            <span>全部</span>
             <!-- <van-icon name="apps-o" size="15px" /> -->
-           
+
           </div>
         </div>
       </div>
 
       <!-- ✅ 全部分类面板（点「全部」展开，点「收起」关闭） -->
-      <div class="all-category-panel" :class="{subClss:categoryPanelType === 'sub'}" v-if="showCategoryPanel">
+      <div class="all-category-panel" :class="{ subClss: categoryPanelType === 'sub' }" v-if="showCategoryPanel">
         <div class="panel-grid">
           <!-- 全部商品 -->
           <div class="panel-item" @click="selectAllFromPanel">
@@ -86,8 +87,9 @@
             <div class="panel-name">全部</div>
           </div>
           <!-- 各分类 -->
-          <div class="panel-item" v-for="(item, index) in panelCategories" :key="item.id" @click="selectPanelCategory(item)">
-            <div class="panel-icon"  >
+          <div class="panel-item" v-for="(item, index) in panelCategories" :key="item.id"
+            @click="selectPanelCategory(item)">
+            <div class="panel-icon">
               <img v-if="item.img" :src="item.img" alt="" />
               <span v-else>{{ (item.title || item.name || '').charAt(0) }}</span>
             </div>
@@ -191,6 +193,7 @@
 import axios from 'axios';
 import NewShopList from "@/components/NewShopList.vue";
 import { searchProduct, productList, categoryList, ProductBrandList } from "@/api/lhjdtm";
+import { kaquanWenyu, kaquanShfw } from "@/api/lehuifilm";
 
 export default {
   name: "ProductList",
@@ -315,6 +318,7 @@ export default {
         this.activeSubId = item.id;
         this.shop_cate_id = item.id;
         this.fetchData(true);
+        this.fetchBrandList()
       } else {
         this.changeTopCategory(item.id);
       }
@@ -333,7 +337,13 @@ export default {
     // ✅ 获取品牌列表，按 A/B/C/D 分组
     async fetchBrandList() {
       try {
-        const res = await ProductBrandList({});
+        // const res = await ProductBrandList({shop_cate_id:this.shop_cate_id});
+        const params = { shop_cate_id: this.shop_cate_id };
+        if (this.platform !== 0) params.platform = this.platform;
+        if (this.platform === 1 && this.jd_type !== '' && this.jd_type != null) {
+          params.jd_type = this.jd_type;
+        }
+        const res = await ProductBrandList(params);
         if (res.code != 200) return;
         const data = res.data && res.data.data ? res.data.data : res.data;
 
@@ -418,7 +428,8 @@ export default {
           page: 1,
           limit: 100,
           pid: 0,
-          with_children: 1
+          with_children: 1,
+          platform: this.platform
         });
 
         if (res.code === 200 || res.code === 0) {
@@ -540,6 +551,7 @@ export default {
 
     // 点击大分类
     changeTopCategory(id) {
+      this.brandId = '';
       // 如果点的是同一个大分类且已经在“全部”，不重复请求
       if (this.activeTopId === id && this.activeSubId === 0) return;
 
@@ -553,6 +565,8 @@ export default {
       // 请求商品数据
       this.fetchData(true);
       this.scrollToActiveTop();
+      this.fetchBrandList()
+
     },
 
     // 点击小分类
@@ -562,6 +576,7 @@ export default {
       // 小分类切换后按小分类 id 请求
       this.shop_cate_id = id === 0 ? this.activeTopId : id
       this.fetchData(true)
+      this.fetchBrandList()
     },
     returnBack() {
       this.$router.go(-1);
@@ -586,24 +601,43 @@ export default {
       this.isFetching = true;
 
       // 判断使用哪个接口
+      // 判断使用哪个接口
       const hasKeyword = this.searchValue && this.searchValue.trim();
-      const apiMethod = hasKeyword ? searchProduct : productList;
 
-      // ✅ 构建请求参数：搜索/列表都带全部筛选
+      // ✅ 卡券分类：18=文娱(kaquan/wenyu)  5=生活服务(kaquan/shfw)
+      const cateId = Number(this.shop_cate_id);
+      const isKaquan = cateId === 18 || cateId === 5;
+      const isWenyu = cateId === 5;
+
       const filterParams = this.buildFilterParams();
       let params = {};
+      let apiMethod;
 
-      if (hasKeyword) {
+      if (isKaquan) {
+        // ✅ 卡券接口：独立参数体系，不传 shop_cate_id / sort / order
+        apiMethod = isWenyu ? kaquanWenyu : kaquanShfw;
+        params = {
+          pid: this.brandId !== '' && this.brandId != null ? String(this.brandId) : '',
+          type: this.synthesisId,                       // 1-5 与文档正好一一对应
+          keyword: hasKeyword ? this.searchValue.trim() : '',
+          minprice: this.bottomPrice || '',             // 文档必填，空也要传
+          maxprice: this.highestPrice || '',            // 文档必填，空也要传
+          page: this.pageno,
+          limit: 10                                     // 和原列表每页条数保持一致
+        };
+      } else if (hasKeyword) {
+        apiMethod = searchProduct;
         params = {
           has_shop_cate: 1,
           keyword: this.searchValue.trim(),
           page: this.pageno,
           limit: 10,
-          sort: this.getSortType(),   // ✅ 补上：搜索也要按当前排序
-          order: this.getSortOrder(), // ✅
+          sort: this.getSortType(),
+          order: this.getSortOrder(),
           ...filterParams,
         };
       } else {
+        apiMethod = productList;
         params = {
           has_shop_cate: 1,
           page: this.pageno,
@@ -617,6 +651,7 @@ export default {
         }
       }
 
+
       console.log('请求参数:', params, '使用接口:', hasKeyword ? 'searchProduct' : 'productList');
 
       // 执行请求
@@ -624,9 +659,22 @@ export default {
         this.isFetching = false;
 
         if (res.code == 200) {
-          const data = res.data || {};
-          const list = data.data || [];
+         const data = res.data || {};
+          let list = data.data || [];          // const 改成 let
           this.total = data.total || 0;
+
+          // ✅ 卡券字段对齐（isKaquan 在上面已定义，这里直接用）
+          if (isKaquan && list.length) {
+            list = list.map(item => ({
+              ...item,                 // id / price / sku / img 原样带上
+              fid: item.class1,        // 详情跳转用的分类id
+              image: item.img,         // 图片别名
+              name: item.title,        // 标题别名
+              spec: item.gueige,       // 规格别名
+              price: item.price,       // 价格
+              sell_price: item.price
+            }))
+          }
 
           // 处理空数据
           if (!list || list.length === 0) {
@@ -831,6 +879,7 @@ export default {
         }
 
         this.fetchData(true);
+        this.fetchBrandList();
         this.$nextTick(() => { this.scrollToActiveTop(); });
       }
 
@@ -1142,11 +1191,13 @@ export default {
   text-align: center;
   padding: 2px 0 8px;
   font-size: 12px;
-  box-shadow: -6px 0 8px -4px rgba(0, 0, 0, 0.06); /* 左侧轻微阴影，和滚动区区分 */
+  box-shadow: -6px 0 8px -4px rgba(0, 0, 0, 0.06);
+  /* 左侧轻微阴影，和滚动区区分 */
 }
 
 .sub-all-btn {
-  width: 22px;text-align: center;
+  width: 22px;
+  text-align: center;
   padding: 5px 0;
   font-size: 12px;
   box-shadow: -6px 0 8px -4px rgba(0, 0, 0, 0.06);
@@ -1154,7 +1205,7 @@ export default {
 
 /* ============ 大分类横向滚动 ============ */
 .top-category-bar {
-  padding:  0;
+  padding: 0;
   overflow: hidden;
   // border-bottom: 1px solid #f5f5f5;
 
@@ -1322,7 +1373,7 @@ export default {
 
     .panel-icon {
       width: 34px;
-      height:34px;
+      height: 34px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -1368,10 +1419,12 @@ export default {
     cursor: pointer;
   }
 }
-.all-category-panel.subClss{
- 
+
+.all-category-panel.subClss {
+
   top: 127px !important;
 }
+
 .brandSearch {
   margin-top: 10px;
 }

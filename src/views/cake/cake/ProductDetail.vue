@@ -42,21 +42,7 @@
         </div>
       </div>
       <!--    商品推荐-->
-      <div class="shopDetail" style="padding: 0;" v-if="productCake.length > 0">
-        <div class="shopDetailTextBox">
-          <div class="line"></div>
-          <div class="shopDetailText">商品推荐</div>
-          <div class="line"></div>
-        </div>
-        <!--      列表-->
-        <div class="listShop">
-          <van-swipe indicator-color="#ED3036" @change="onChangeShop">
-            <van-swipe-item v-for="(item, index) in Math.ceil(productCake.length / 6)" :key="item.id">
-              <ShopList :cake="1" :productList="productCake.slice(index * 6, (index + 1) * 6)"></ShopList>
-            </van-swipe-item>
-          </van-swipe>
-        </div>
-      </div>
+       
       <!--    商品详情-->
       <div class="shopDetail">
         <div class="shopDetailTextBox">

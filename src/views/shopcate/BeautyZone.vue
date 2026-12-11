@@ -22,7 +22,6 @@
     </div>
 
     <!-- 4. 左右双拼模块 (每周上新 + 美妆礼品) -->
-    <!-- 4. 左右双拼模块 (每周上新 + 美妆礼品) -->
     <div class="split-block">
       <!-- 左侧：垂直长图 -->
       <div class="split-left">
@@ -31,24 +30,20 @@
       <!-- 右侧：上下两张图 -->
       <div class="split-right">
         <div class="split-top">
-          <img class="split-img" @click="DrinkFreshMilkPage(3, meizhuangPx, 0)" :src="sectionsImg2" alt="美妆礼品" />
+          <img class="split-img" @click="DrinkFreshMilkPage(3, meizhuangPx, 0,'美妆礼品')" :src="sectionsImg2" alt="美妆礼品" />
         </div>
         <div class="split-bottom">
-          <img class="split-img" @click="DrinkFreshMilkPage(3, xiangfenPx, 0)" :src="sectionsImg3" alt="香氛好物" />
+          <img class="split-img" @click="DrinkFreshMilkPage(3, xiangfenPx, 0,'香氛好物')" :src="sectionsImg3" alt="香氛好物" />
         </div>
       </div>
     </div>
 
     <!-- 5. 品牌推荐 (两行四列的Logo) -->
-    <div class="brand-section">
+    <div class="brand-section" style="display: none;">
       <div class="section-header">
         <span class="title">品牌推荐</span>
       </div>
       <div class="brand-grid">
-        <!-- <div class="brand-item" v-for="(item, index) in brandList" :key="index">
-          <img class="brand-logo" :src="item.img" alt="" @click="AppBrandRecommend(item)" />
-          <div class="brand-name">{{ item.name }}</div>
-        </div> -->
         <div class="brand-item" v-for="(item, index) in brandList" :key="index" @click="AppBrandRecommend(item)">
           <img class="brand-logo" :src="item.img" alt="" />
           <div class="brand-name-text">{{ item.name }}</div>
@@ -61,7 +56,6 @@
       <img class="scene-banner-img" :src="banerfs" @click="JingzaoSuperValue()" alt="场景Banner" />
     </div>
 
-    <!-- 7. 防晒专区 (3列横向滑动) -->
     <!-- 7. 防晒专区 (两行三列固定网格) -->
     <div class="sun-care-section">
       <div class="sun-grid-box">
@@ -73,11 +67,11 @@
               <span class="symbol">¥</span>
               <span class="price">{{ item.sell_price }}</span>
             </div>
-            <!-- <div class="add-btn">+</div> -->
           </div>
         </div>
       </div>
     </div>
+
     <!-- 8. 底部四个 Tab 切换 -->
     <div class="tabs-container">
       <div class="tab-btn" v-for="(tab, index) in tabList" :key="index" :class="{ active: activeTab === index }"
@@ -96,15 +90,11 @@
           <span class="platform-tag" v-if="getPlatformName(item.platform)">
             {{ getPlatformName(item.platform) }}
           </span>
-          <!-- <div class="goods-tags">
-            <span class="tag" v-for="(tag, tIndex) in item.tags" :key="tIndex">{{ tag }}</span>
-          </div> -->
           <div class="goods-bottom">
             <div class="price-box">
               <span class="symbol">¥</span>
               <span class="price">{{ item.sell_price }}</span>
             </div>
-            <!-- <div class="add-btn">+</div> -->
           </div>
         </div>
       </div>
@@ -121,33 +111,31 @@ export default {
   name: "BeautyZone",
   data() {
     return {
-      banerfs:'',
+      banerfs: '',
       activeTab: 0,
-      loading: false,      // 新增
-      // 分类图标
+      loading: false,
       channelData: { banner: [] },
       navList: [],
       tabList: [],
-      tabGoodsList: [],  // 存储每个 tab 的商品数据
+      tabGoodsList: [],
       sectionsImg1: '',
       sectionsImg2: '',
       sectionsImg3: '',
       sunCareList: [],
-      tabCateIds: [],   // 每个 tab 的 cate_id
-      // 品牌推荐
-      brandList: [
-
-      ],
-      sceneBannerImg: '',   // ✅ 新增：场景 Banner 图
-      weeklyPx: 0,          // ✅ 新增：每周上新跳转参数（用 module.px）
-      meizhuangPx: 0,       // ✅ 新增：美妆 subpage 跳转参数
-      xiangfenPx: 0,        // ✅ 新增：香氛 subpage 跳转参数
+      tabCateIds: [],
+      brandList: [],
+      sceneBannerImg: '',
+      weeklyPx: 0,
+      meizhuangPx: 0,
+      xiangfenPx: 0,
+      brandBgColor: '',
+      brandBigImg: '',
     }
   },
 
   computed: {
+    
     currentGoodsList() {
-      // 从接口数据中获取当前 tab 对应的商品
       return this.tabGoodsList[this.activeTab] || [];
     },
     bannerImg() {
@@ -161,14 +149,10 @@ export default {
   methods: {
     handleNavClick(item) {
       console.log('点击家电图标:', item)
-
-      // 有 link 优先跳链接
       if (item.link) {
         window.location.href = item.link
         return
       }
-
-      // ✅ 产品需求：把图标文字带入 ProductList 搜索框
       if (item.title) {
         this.$router.push({
           path: '/productList',
@@ -179,7 +163,6 @@ export default {
     getPlatformName,
     goToDetail(item) {
       this.$goDetail(item);
-      // this.$router.push({ path: '/ProductDetail', query: { id: item.id } });
     },
 
     fetchChannelData() {
@@ -192,7 +175,7 @@ export default {
           this.channelData = res.data;
           const modules = res.data.modules || [];
 
-          // 1. 顶部 Banner：type=banner，取 banner_img
+          // 1. 顶部 Banner
           const bannerModule = modules.find(m => m.type === 'banner');
           if (bannerModule) {
             this.channelData.banner = [{
@@ -201,21 +184,26 @@ export default {
             }];
           }
 
-          // 2. 顶部分类图标：type=entry && list_type=icon
+          // 2. 顶部分类图标
           const iconModule = modules.find(m => m.type === 'entry' && m.list_type === 'icon');
           this.navList = (iconModule?.items || []).slice(0, 10);
 
-          // 3. 品牌推荐：type=brand
+          // 3. 品牌推荐
+          //    ✅ 关键修复：统一把品牌主键映射成 brandId，兼容 brand_id / brandId / id 三种字段
           const brandModule = modules.find(m => m.type === 'brand');
-          this.brandList = (brandModule?.items || []).slice(0, 6);
+          this.brandList = (brandModule?.items || []).slice(0, 6).map(item => ({
+            ...item,
+            brandId: item.brand_id ?? item.brandId ?? item.id ?? ''
+          }));
+          this.brandBgColor = brandModule?.bg_color || '';
+          this.brandBigImg = brandModule?.big_img || '';
 
-          // 4. 每周上新（左侧大图）：type=grid 且 title 含"上新"，取 img
+          // 4. 每周上新（左侧大图）
           const weeklyModule = modules.find(m => m.type === 'grid' && /上新/.test(m.title || ''));
           this.sectionsImg1 = weeklyModule?.img || '';
           this.weeklyPx = weeklyModule?.px || 0;
 
-          // 5. 两个 subpage：按 title 区分美妆/香氛
-          //    ⚠️ 右侧双拼是"入口"，取 subpage.img（入口图），不是 banner_img（头图）
+          // 5. 两个 subpage
           const subpages = modules.filter(m => m.type === 'subpage');
           const meizhuang = subpages.find(m => m.title === '美妆');
           const xiangfen = subpages.find(m => m.title === '香氛');
@@ -224,63 +212,52 @@ export default {
           this.meizhuangPx = meizhuang?.px || 0;
           this.xiangfenPx = xiangfen?.px || 0;
 
-          // 6. 场景 Banner + 防晒专区：type=grid 且 title 含"防晒"
+          // 6. 场景 Banner + 防晒专区
           const sunModule = modules.find(m => m.type === 'grid' && /防晒/.test(m.title || ''));
-          this.banerfs = sunModule.img;
+          this.banerfs = sunModule?.img || '';          // ✅ 顺手修：原来 sunModule 为 undefined 会报错
           if (sunModule) {
             this.sceneBannerImg = sunModule.img || '';
             this.sunCareList = (sunModule.items || []).slice(0, 6);
           }
 
-          // 7. 底部 Tab + 瀑布流：list_type=tab
+          // 7. 底部 Tab + 瀑布流
           const tabModule = modules.find(m => m.list_type === 'tab');
           if (tabModule && tabModule.items) {
             this.tabList = tabModule.items.map(item => ({
               name: item.title,
               sub: item.sub || ''
             }));
-             this.tabCateIds = tabModule.items.map(item => item.cate_id || 0);
+            this.tabCateIds = tabModule.items.map(item => item.cate_id || 0);
             this.tabGoodsList = tabModule.items.map(item => item.products || []);
             this.activeTab = 0;
 
-             // 第一个 tab 没商品，先拉
-  if (!this.tabGoodsList[0].length && this.tabCateIds[0]) {
-    this.loadTabGoods(0);
-  }
-
+            if (!this.tabGoodsList[0].length && this.tabCateIds[0]) {
+              this.loadTabGoods(0);
+            }
           }
         })
         .catch(err => console.error('获取数据失败:', err))
         .finally(() => { this.loading = false; });
     },
-switchTab(index) {
-  this.activeTab = index;
-  // 没商品且没 cate_id 拉过，就拉一次
-  if (!this.tabGoodsList[index].length && this.tabCateIds[index]) {
-    this.loadTabGoods(index);
-  }
-},
 
-loadTabGoods(index) {
-  productList({ cate_id: this.tabCateIds[index], page: 1, limit: 10, sort: 'px', order: 'desc' })
-    .then(res => {
-      if (res.code === 200) {
-        // Vue 2 用 $set 触发响应式
-        this.$set(this.tabGoodsList, index, res.data?.data || []);
+    switchTab(index) {
+      this.activeTab = index;
+      if (!this.tabGoodsList[index].length && this.tabCateIds[index]) {
+        this.loadTabGoods(index);
       }
-    });
-},
-    // 商品点击事件
+    },
+
+    loadTabGoods(index) {
+      productList({ cate_id: this.tabCateIds[index], page: 1, limit: 10, sort: 'px', order: 'desc' })
+        .then(res => {
+          if (res.code === 200) {
+            this.$set(this.tabGoodsList, index, res.data?.data || []);
+          }
+        });
+    },
+
     handleGoodsClick(item) {
       console.log('点击商品:', item)
-      // 根据商品类型跳转不同页面
-      if (item.type === 1) {
-        // 电子券类商品
-        // this.$router.push({ path: '/GoodsDetail', query: { id: item.id } })
-      } else if (item.type === 2) {
-        // 实物商品
-        // this.$router.push({ path: '/ProductDetail', query: { id: item.id } })
-      }
     },
 
     handleBannerClick() {
@@ -289,22 +266,28 @@ loadTabGoods(index) {
       }
     },
 
-    // JingzaoSuperValue() {
-    //   this.$router.push('/JingzaoSuperValuenew');
-    // },
     JingzaoSuperValue() {
-  this.$router.push({
-    path: '/JingzaoSuperValuenew',
-    query: { id: this.$route.query.id || 3 }   // ✅ 把 3 带过去
-  });
-},
+      this.$router.push({
+        path: '/JingzaoSuperValuenew',
+        query: { id: this.$route.query.id || 3 }
+      });
+    },
+
+    // ✅ 关键修复：点击品牌时传统一的 brandId，保证每个品牌的参数都不同
     AppBrandRecommend(item) {
+      const brandId = item.brandId || item.brand_id || item.id;
+      if (!brandId) {
+        console.warn('品牌缺少 id，无法跳转:', item);
+        return;
+      }
       this.$router.push({
         path: '/AppBrandRecommendnew',
         query: {
-          brand_id: item.id,
+          brand_id: brandId,
           brand_name: item.name,
-          channel_id: this.$route.query.id || 3
+          channel_id: this.$route.query.id || 3,
+          bg_color: this.brandBgColor,   // ← 加
+          big_img: this.brandBigImg      // ← 加
         }
       });
     },
@@ -313,8 +296,8 @@ loadTabGoods(index) {
       this.$router.push({ path: '/BeautyZoneNewList', query: { id: id, nav: nx, index: idx } });
     },
 
-    DrinkFreshMilkPage(id, nx, idx) {
-      this.$router.push({ path: '/DrinkFreshMilkPage', query: { id: id, nav: nx, index: idx } });
+    DrinkFreshMilkPage(id, nx, idx,titls) {
+      this.$router.push({ path: '/DrinkFreshMilkPage', query: { id: id, nav: nx, index: idx,title:titls } });
     },
 
     goBack() {
@@ -348,7 +331,6 @@ loadTabGoods(index) {
 .beauty-zone-page {
   background: #f7f7f7;
   min-height: 100vh;
-
 }
 
 /* ================= 1. 顶部导航 ================= */
@@ -385,7 +367,6 @@ loadTabGoods(index) {
 /* ================= 2. Banner ================= */
 .top-banner-area {
   width: 100%;
-
 
   .banner-img {
     width: 100%;
@@ -480,8 +461,6 @@ loadTabGoods(index) {
   color: #333;
   font-weight: 500;
   line-height: 1.5;
-
-
   padding: 0 6px;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -514,21 +493,15 @@ loadTabGoods(index) {
     .brand-item {
       background: #ffffff;
       width: 100%;
-      height: 104px;
       border-radius: 8px;
-      // padding: 12px;
       text-align: center;
       height: 134px;
 
       .brand-logo {
         width: 100%;
         object-fit: cover;
-        // height: 110px;
-        border-radius: 8px 8px 0  0;
-
+        border-radius: 8px 8px 0 0;
       }
-
-      // .brand-name { font-size: 11px; color: #999; font-weight: 500; }
     }
   }
 }
@@ -545,7 +518,6 @@ loadTabGoods(index) {
   }
 }
 
-/* ================= 7. 防晒专区 ================= */
 /* ================= 7. 防晒专区 (两行三列固定网格) ================= */
 .sun-care-section {
   padding: 0 20px 12px 20px;
@@ -553,15 +525,11 @@ loadTabGoods(index) {
   top: -40px;
 
   .sun-grid-box {
-    /* 核心改变：使用 CSS Grid 强制 3 列 */
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 12px;
-
-    /* 限制最多显示两行 (也就是 6 个商品) */
     grid-template-rows: repeat(2, auto);
     overflow: hidden;
-    /* 超过两行的部分直接隐藏 */
 
     .sun-item {
       background: #fff;
@@ -575,7 +543,6 @@ loadTabGoods(index) {
 
       .sun-img {
         width: 100%;
-        // height: 80px;
         background: #f5f6fa;
         border-radius: 8px 8px 0 0;
         object-fit: cover;
@@ -593,7 +560,6 @@ loadTabGoods(index) {
         height: 34px;
         padding: 0 10px;
         text-align: left;
-        /* 固定文字高度防止错位 */
       }
 
       .sun-bottom {
@@ -618,21 +584,6 @@ loadTabGoods(index) {
           font-weight: bold;
         }
       }
-
-      .add-btn {
-        width: 18px;
-        height: 18px;
-        background: #ed2e33;
-        color: #fff;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 14px;
-        font-weight: bold;
-        cursor: pointer;
-        margin-right: 10px;
-      }
     }
   }
 }
@@ -647,7 +598,6 @@ loadTabGoods(index) {
 
   .tab-btn {
     flex: 1;
-    // background: #fff;
     border-radius: 12px;
     padding: 0px 4px;
     text-align: center;
@@ -671,8 +621,6 @@ loadTabGoods(index) {
     }
 
     &.active {
-
-      // background: #ffffff;
       .sub {
         color: #fff;
         background-color: #FF6F51;
@@ -724,21 +672,6 @@ loadTabGoods(index) {
       -webkit-box-orient: vertical;
     }
 
-    .goods-tags {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-
-      .tag {
-        font-size: 10px;
-        color: #ff4d30;
-        background: #fff0f0;
-        padding: 1px 4px;
-        border-radius: 4px;
-      }
-    }
-
     .goods-bottom {
       display: flex;
       justify-content: space-between;
@@ -757,20 +690,6 @@ loadTabGoods(index) {
         font-size: 16px;
         font-weight: bold;
       }
-    }
-
-    .add-btn {
-      width: 20px;
-      height: 20px;
-      background: #ed2e33;
-      font-weight: bold;
-      color: #fff;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      cursor: pointer;
     }
   }
 }

@@ -68,8 +68,10 @@ export default {
       loading: false,
       finished: false,
       bannerImg: require('../../assets/lh/cate/jd/b6.png'),
-      observer: null,          // ← 新增
-      scrollHandler: null      // ← 新增，降级用，便于移除
+      observer: null,
+      scrollHandler: null,
+      // ✅ 新增：当前生效的品牌 id，商品列表完全以它为准
+      currentBrandId: ''
     }
   },
   computed: {
@@ -77,18 +79,55 @@ export default {
       return this.goodsList;
     }
   },
+  watch: {
+    // ✅ 新增：keep-alive 复用页面时，路由 brand_id 变了也要重新定位品牌并刷新商品
+    '$route.query.brand_id'(newVal) {
+      const apply = () => {
+        this.applyBrandFromQuery();
+        this.resetAndLoad();
+      };
+      if (this.brandList.length) {
+        apply();
+      } else {
+        this.fetchBrandList().then(apply);
+      }
+    }
+  },
   methods: {
     getPlatformName,
+
+    // ✅ 品牌主键统一取值：兼容 brand_id / brandId / id 三种字段
+    getBrandKey(b) {
+      if (!b) return '';
+      return b.brand_id ?? b.brandId ?? b.id ?? '';
+    },
+
+    // ✅ 根据路由 brand_id 定位当前品牌
+    applyBrandFromQuery() {
+      const brandId = this.$route.query.brand_id;
+      if (!this.brandList.length) {
+        this.activeBrandIndex = 0;
+        this.currentBrandId = '';
+        return;
+      }
+      let idx = this.brandList.findIndex(
+        b => String(this.getBrandKey(b)) === String(brandId)
+      );
+      if (idx < 0) idx = 0;
+      this.activeBrandIndex = idx;
+      // 商品查询直接以路由 brand_id 为准，找不到时回退到列表第一个品牌
+      this.currentBrandId = String(brandId || this.getBrandKey(this.brandList[idx]));
+    },
 
     fetchBrandList() {
       const brandId = this.$route.query.brand_id;
 
-      return channelDetail({ id: this.$route.query.channel_id || 3 }).then(res => {
+      return channelDetail({ id: this.$route.query.channel_id || 4 }).then(res => {
         if (res.code !== 200) return;
 
         const modules = res.data?.modules || [];
 
-        // ✅ 顶部 Banner：取 type='banner' 模块的 banner_img，没则保留本地兜底
+        // 顶部 Banner：取 type='banner' 模块的 banner_img，没则保留本地兜底
         const bannerModule = modules.find(m => m.type === 'banner');
         if (bannerModule?.banner_img) {
           this.bannerImg = bannerModule.banner_img;
@@ -97,25 +136,27 @@ export default {
         // 品牌列表
         const brandModule = modules.find(m => m.type === 'brand');
         this.brandList = brandModule?.items || [];
-        // ✅ 顶部 Banner 取 brand 模块的 banner_img，没则保留本地兜底
+        // 顶部 Banner 也可取 brand 模块的 banner_img
         if (brandModule?.banner_img) {
           this.bannerImg = brandModule.banner_img;
         }
-        const idx = this.brandList.findIndex(b => String(b.id) === String(brandId));
-        this.activeBrandIndex = idx > -1 ? idx : 0;
+
+        // ✅ 用统一的键定位当前品牌（替换原来只用 b.id 匹配、匹配不到就选中第一个的写法）
+        this.applyBrandFromQuery();
       });
     },
-    // 2. 商品：productList 按 brand_id 筛
+
+    // 商品：productList 按 currentBrandId 筛
     fetchGoods() {
       if (this.loading || this.finished) return;
-      const brand = this.brandList[this.activeBrandIndex];
-      if (!brand) return;
+      // ✅ 直接用 currentBrandId（来自路由 brand_id），不再绕 brandList[index].id
+      if (!this.currentBrandId) return;
 
       this.loading = true;
       const flag = this.reqFlag;
 
       productList({
-        brand_id: brand.id,
+        brand_id: this.currentBrandId,
         page: this.page,
         limit: this.limit,
         sort: 'px',
@@ -139,7 +180,7 @@ export default {
         } else if (total > 0) {
           isEnd = this.goodsList.length >= total;
         } else {
-          isEnd = list.length < this.limit;   // 最后兜底：本页不足 limit 即到底
+          isEnd = list.length < this.limit;
         }
 
         this.finished = isEnd;
@@ -150,6 +191,7 @@ export default {
         if (flag === this.reqFlag) this.loading = false;
       });
     },
+
     initObserver() {
       // 兼容：不支持 IntersectionObserver 时降级到 window scroll
       if (!('IntersectionObserver' in window)) {
@@ -172,7 +214,7 @@ export default {
 
       this.observer = new IntersectionObserver((entries) => {
         if (entries[0].isIntersecting) this.fetchGoods();
-      }, { rootMargin: '200px 0px' });   // 提前 200px 触发
+      }, { rootMargin: '200px 0px' });
 
       this.$nextTick(() => {
         if (this.$refs.loadMoreSentinel) {
@@ -184,6 +226,8 @@ export default {
     switchBrand(index) {
       if (this.activeBrandIndex === index) return;
       this.activeBrandIndex = index;
+      // ✅ 横向切换品牌时同步更新 currentBrandId
+      this.currentBrandId = String(this.getBrandKey(this.brandList[index]));
       this.resetAndLoad();
     },
 
@@ -194,7 +238,6 @@ export default {
       this.loading = false;
       this.reqFlag++;
       this.fetchGoods();
-      // 列表清空后哨兵可能重新渲染，重新 observe
       if (this.observer) {
         this.$nextTick(() => {
           if (this.$refs.loadMoreSentinel) {
@@ -203,19 +246,13 @@ export default {
         });
       }
     },
+
     goToDetail(item) {
       this.$goDetail(item);
     },
 
     goBack() {
       this.$router.go(-1);
-    },
-
-    onScroll(e) {
-      const el = e.target;
-      if (el.scrollHeight - el.scrollTop - el.clientHeight < 100) {
-        this.fetchGoods();
-      }
     }
   },
   beforeDestroy() {
@@ -230,7 +267,7 @@ export default {
   },
   mounted() {
     this.fetchBrandList().then(() => {
-      this.fetchGoods();
+      this.resetAndLoad();
       this.initObserver();
     });
   }
@@ -294,7 +331,6 @@ export default {
 
   .banner-img {
     width: 100%;
-    // height: 380px;
     object-fit: cover;
     background: #f0f0f0;
     display: block;
@@ -424,21 +460,6 @@ export default {
       line-height: 1.4;
     }
 
-    .goods-tags {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-
-      .tag {
-        font-size: 10px;
-        color: #ed2e33;
-        background: #fff0f0;
-        padding: 1px 4px;
-        border-radius: 4px;
-      }
-    }
-
     .goods-bottom {
       display: flex;
       justify-content: space-between;
@@ -457,20 +478,6 @@ export default {
         font-size: 16px;
         font-weight: bold;
       }
-    }
-
-    .add-cart-btn {
-      font-weight: bold;
-      width: 20px;
-      height: 20px;
-      background: #ed2e33;
-      color: #fff;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      cursor: pointer;
     }
   }
 }

@@ -273,7 +273,7 @@ export default {
   width: 100%;
   max-width: 400px;
   height: 120px;
-  background: url(../../assets/lhbg.png) no-repeat;
+  background: url('http://lh.bjyxfl.com/webIndex/imgs/cardbg.png') no-repeat;
   background-size: cover; /* 让背景图完全覆盖卡片 */
   border-radius: 12px;
   padding: 20px;
@@ -282,7 +282,7 @@ export default {
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
-  color: #333; /* 修改文字颜色为深色（因为背景图是浅粉色） */
+  color: #D94F41; /* 修改文字颜色为深色（因为背景图是浅粉色） */
 }
 
 /* 卡片内部依然保留原来的水印装饰 */
@@ -310,18 +310,18 @@ export default {
   font-weight: 600;
   letter-spacing: 1px;
   margin-bottom: 4px;
-  color: #333;
+  color: #D94F41;
 }
 
 .black-card .card-top .card-title-group .card-number {
   font-size: 12px;
-  color: #666; /* 修改为灰蓝色调 */
+  color: #D94F41; /* 修改为灰蓝色调 */
   margin-top: 18px;
 }
 
 .black-card .card-top .use-btn {
-  background: #eab978;
-  color: #1c1c1e;
+  background: #D94F41;
+  color: #ffffff;
   font-size: 12px;
   padding: 6px 14px;
   border-radius: 20px;
@@ -351,14 +351,14 @@ export default {
 
 .black-card .card-bottom .info-item .label {
   font-size: 12px;
-  color: #666; /* 修改为深灰色 */
+  color: #D94F41; /* 修改为深灰色 */
   margin-bottom: 2px;
 }
 
 .black-card .card-bottom .info-item .value {
   font-size: 14px;
   font-weight: 600;
-  color: #333; /* 修改为深色 */
+  color: #D94F41; /* 修改为深色 */
 }
  /*  */
 .action-row {

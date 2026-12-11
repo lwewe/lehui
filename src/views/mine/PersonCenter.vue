@@ -319,6 +319,7 @@ export default {
 
       // 调用新接口：/jdtmshop/productList
       return guessLike({
+         platform:2,
         product_id: localStorage.getItem('lastProductId') || undefined,
         limit: 30,            // 每页条数
 

@@ -1,5 +1,5 @@
 <template>
-  <div class="brand-recommend-page">
+  <div class="brand-recommend-page"  :style="pageStyle">
     <!-- 顶部 Banner -->
     <div class="top-area-wrapper">
       <div class="top-banner-area">
@@ -44,14 +44,11 @@
       </div>
 
       <div v-if="!loading && !goodsList.length && finished" class="empty-tip">暂无商品</div>
-       <div v-if="loading" class="loading-tip">加载中...</div>
+      <div v-if="loading" class="loading-tip">加载中...</div>
       <div v-if="finished && goodsList.length" class="finished-tip">已加载全部</div>
 
       <!-- 滚动加载哨兵 -->
       <div ref="loadMoreSentinel" class="load-more-sentinel"></div>
-
-
-
     </div>
   </div>
 </template>
@@ -63,8 +60,9 @@ import { getPlatformName } from '@/utils/platform'
 export default {
   name: "BrandRecommend",
   data() {
-    return {  observer: null,        // ← 新增
-    scrollHandler: null,    // ← 新增（降级用）
+    return {
+      observer: null,
+      scrollHandler: null,
       activeBrandIndex: 0,
       brandList: [],
       goodsList: [],
@@ -73,108 +71,163 @@ export default {
       reqFlag: 0,
       loading: false,
       finished: false,
+      // ✅ 新增：当前生效的品牌 id，商品列表完全以它为准
+      currentBrandId: '',
       bannerImg: require('../../assets/lh/cate/jd/b6.png')
     }
   },
   computed: {
     currentGoodsList() {
       return this.goodsList;
+    },
+    pageStyle() {
+    const style = {};
+    const bg = this.$route.query.bg_color;
+    const img = this.$route.query.big_img;
+    if (bg) style.backgroundColor = bg;
+    if (img) {
+      style.backgroundImage = `url(${img})`;
+      style.backgroundSize = '100% auto';
+      style.backgroundRepeat = 'no-repeat';
+    }
+    return style;
+  }
+  },
+  watch: {
+    // ✅ 新增：keep-alive 复用页面时，路由 brand_id 变了也要重新定位品牌并刷新商品
+    '$route.query.brand_id'(newVal) {
+      const apply = () => {
+        this.applyBrandFromQuery();
+        this.resetAndLoad();
+      };
+      if (this.brandList.length) {
+        apply();
+      } else {
+        this.fetchBrandList().then(apply);
+      }
     }
   },
   methods: {
     getPlatformName,
 
+    // ✅ 品牌主键统一取值：兼容 brand_id / brandId / id 三种字段
+    getBrandKey(b) {
+      if (!b) return '';
+      return b.brand_id ?? b.brandId ?? b.id ?? '';
+    },
+
+    // ✅ 根据路由 brand_id 定位当前品牌
+    applyBrandFromQuery() {
+      const brandId = this.$route.query.brand_id;
+      if (!this.brandList.length) {
+        this.activeBrandIndex = 0;
+        this.currentBrandId = '';
+        return;
+      }
+      let idx = this.brandList.findIndex(
+        b => String(this.getBrandKey(b)) === String(brandId)
+      );
+      if (idx < 0) idx = 0;
+      this.activeBrandIndex = idx;
+      // 商品查询直接以路由 brand_id 为准，找不到时回退到列表第一个品牌
+      this.currentBrandId = String(brandId || this.getBrandKey(this.brandList[idx]));
+    },
+
     fetchBrandList() {
-  const brandId = this.$route.query.brand_id;
+      const brandId = this.$route.query.brand_id;
 
-  return channelDetail({ id: this.$route.query.channel_id || 3 }).then(res => {
-    if (res.code !== 200) return;
+      return channelDetail({ id: this.$route.query.channel_id || 3 }).then(res => {
+        if (res.code !== 200) return;
 
-    const modules = res.data?.modules || [];
+        const modules = res.data?.modules || [];
 
-    // ✅ 顶部 Banner：取 type='banner' 模块的 banner_img，没则保留本地兜底
-    const bannerModule = modules.find(m => m.type === 'banner');
-    if (bannerModule?.banner_img) {
-      this.bannerImg = bannerModule.banner_img;
-    }
+        // 顶部 Banner：取 type='banner'，没则保留本地兜底
+        const bannerModule = modules.find(m => m.type === 'banner');
+        if (bannerModule?.banner_img) {
+          this.bannerImg = bannerModule.banner_img;
+        }
 
-    // 品牌列表
-    const brandModule = modules.find(m => m.type === 'brand');
-    this.brandList = brandModule?.items || [];
-// ✅ 顶部 Banner 取 brand 模块的 banner_img，没则保留本地兜底
-if (brandModule?.banner_img) {
-  this.bannerImg = brandModule.banner_img;
-}
-    const idx = this.brandList.findIndex(b => String(b.id) === String(brandId));
-    this.activeBrandIndex = idx > -1 ? idx : 0;
-  });
-},
-     fetchGoods() {
-  if (this.loading || this.finished) return;
-  const brand = this.brandList[this.activeBrandIndex];
-  if (!brand) return;
+        // 品牌列表
+        const brandModule = modules.find(m => m.type === 'brand');
+        this.brandList = brandModule?.items || [];
+        // 顶部 Banner 也可取 brand 模块的 banner_img
+        if (brandModule?.banner_img) {
+          this.bannerImg = brandModule.banner_img;
+        }
 
-  this.loading = true;
-  const flag = this.reqFlag;
+        // ✅ 定位当前品牌（替换原来用 b.id 匹配、匹配不到永远选中第一个的写法）
+        this.applyBrandFromQuery();
+      });
+    },
 
-  productList({
-    brand_id: brand.id,
-    page: this.page,
-    limit: this.limit,
-    sort: 'px',
-    order: 'desc'
-  }).then(res => {
-    if (flag !== this.reqFlag) return;
-    if (res.code !== 200) return;
+    fetchGoods() {
+      if (this.loading || this.finished) return;
+      // ✅ 直接用 currentBrandId（来自路由 brand_id），不再绕 brandList[index].id
+      if (!this.currentBrandId) return;
 
-    const data = res.data || {};
-    const list = data.data || data.list || [];
-    this.goodsList = this.goodsList.concat(list);
+      this.loading = true;
+      const flag = this.reqFlag;
 
-    // 三层兜底：last_page → total → 本页数量 < limit
-    const current = Number(data.current_page ?? data.page ?? this.page);
-    const last = Number(data.last_page ?? data.total_page ?? 0);
-    const total = Number(data.total ?? 0);
+      productList({
+        brand_id: this.currentBrandId,
+        page: this.page,
+        limit: this.limit,
+        sort: 'px',
+        order: 'desc'
+      }).then(res => {
+        if (flag !== this.reqFlag) return;
+        if (res.code !== 200) return;
 
-    let isEnd = false;
-    if (last > 0) {
-      isEnd = current >= last;
-    } else if (total > 0) {
-      isEnd = this.goodsList.length >= total;
-    } else {
-      isEnd = list.length < this.limit;
-    }
+        const data = res.data || {};
+        const list = data.data || data.list || [];
+        this.goodsList = this.goodsList.concat(list);
 
-    this.finished = isEnd;
-    if (!isEnd) this.page = current + 1;
-  }).catch(() => {
-    // 失败不置 finished，允许重试
-  }).finally(() => {
-    if (flag === this.reqFlag) this.loading = false;
-  });
-},
+        // 三层兜底：last_page → total → 本页数量 < limit
+        const current = Number(data.current_page ?? data.page ?? this.page);
+        const last = Number(data.last_page ?? data.total_page ?? 0);
+        const total = Number(data.total ?? 0);
+
+        let isEnd = false;
+        if (last > 0) {
+          isEnd = current >= last;
+        } else if (total > 0) {
+          isEnd = this.goodsList.length >= total;
+        } else {
+          isEnd = list.length < this.limit;
+        }
+
+        this.finished = isEnd;
+        if (!isEnd) this.page = current + 1;
+      }).catch(() => {
+        // 失败不置 finished，允许重试
+      }).finally(() => {
+        if (flag === this.reqFlag) this.loading = false;
+      });
+    },
 
     switchBrand(index) {
       if (this.activeBrandIndex === index) return;
       this.activeBrandIndex = index;
+      // ✅ 横向切换品牌时同步更新 currentBrandId
+      this.currentBrandId = String(this.getBrandKey(this.brandList[index]));
       this.resetAndLoad();
     },
 
     resetAndLoad() {
-  this.page = 1;
-  this.goodsList = [];
-  this.finished = false;
-  this.loading = false;
-  this.reqFlag++;
-  this.fetchGoods();
-  if (this.observer) {
-    this.$nextTick(() => {
-      if (this.$refs.loadMoreSentinel) {
-        this.observer.observe(this.$refs.loadMoreSentinel);
+      this.page = 1;
+      this.goodsList = [];
+      this.finished = false;
+      this.loading = false;
+      this.reqFlag++;
+      this.fetchGoods();
+      if (this.observer) {
+        this.$nextTick(() => {
+          if (this.$refs.loadMoreSentinel) {
+            this.observer.observe(this.$refs.loadMoreSentinel);
+          }
+        });
       }
-    });
-  }
-},
+    },
 
     goToDetail(item) {
       this.$goDetail(item);
@@ -184,53 +237,55 @@ if (brandModule?.banner_img) {
       this.$router.go(-1);
     },
 
-     initObserver() {
-  // 不支持 IntersectionObserver 时降级到 window scroll
-  if (!('IntersectionObserver' in window)) {
-    this.scrollHandler = () => {
-      const scrollTop = window.pageYOffset
-        || document.documentElement.scrollTop
-        || document.body.scrollTop;
-      const scrollHeight = Math.max(
-        document.documentElement.scrollHeight,
-        document.body.scrollHeight
-      );
-      const clientHeight = window.innerHeight || document.documentElement.clientHeight;
-      if (scrollHeight - scrollTop - clientHeight < 200) {
-        this.fetchGoods();
+    initObserver() {
+      // 不支持 IntersectionObserver 时降级到 window scroll
+      if (!('IntersectionObserver' in window)) {
+        this.scrollHandler = () => {
+          const scrollTop = window.pageYOffset
+            || document.documentElement.scrollTop
+            || document.body.scrollTop;
+          const scrollHeight = Math.max(
+            document.documentElement.scrollHeight,
+            document.body.scrollHeight
+          );
+          const clientHeight = window.innerHeight || document.documentElement.clientHeight;
+          if (scrollHeight - scrollTop - clientHeight < 200) {
+            this.fetchGoods();
+          }
+        };
+        window.addEventListener('scroll', this.scrollHandler, { passive: true });
+        return;
       }
-    };
-    window.addEventListener('scroll', this.scrollHandler, { passive: true });
-    return;
-  }
 
-  this.observer = new IntersectionObserver((entries) => {
-    if (entries[0].isIntersecting) this.fetchGoods();
-  }, { rootMargin: '200px 0px' });
+      this.observer = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) this.fetchGoods();
+      }, { rootMargin: '200px 0px' });
 
-  this.$nextTick(() => {
-    if (this.$refs.loadMoreSentinel) {
-      this.observer.observe(this.$refs.loadMoreSentinel);
+      this.$nextTick(() => {
+        if (this.$refs.loadMoreSentinel) {
+          this.observer.observe(this.$refs.loadMoreSentinel);
+        }
+      });
     }
-  });
-}
-  },beforeDestroy() {
-  if (this.observer) {
-    this.observer.disconnect();
-    this.observer = null;
-  }
-  if (this.scrollHandler) {
-    window.removeEventListener('scroll', this.scrollHandler);
-    this.scrollHandler = null;
-  }
-},
+  },
 
-   mounted() {
-  this.fetchBrandList().then(() => {
-    this.fetchGoods();
-    this.initObserver();
-  });
-}
+  beforeDestroy() {
+    if (this.observer) {
+      this.observer.disconnect();
+      this.observer = null;
+    }
+    if (this.scrollHandler) {
+      window.removeEventListener('scroll', this.scrollHandler);
+      this.scrollHandler = null;
+    }
+  },
+
+  mounted() {
+    this.fetchBrandList().then(() => {
+      this.resetAndLoad();
+      this.initObserver();
+    });
+  }
 }
 </script>
 
@@ -295,7 +350,6 @@ if (brandModule?.banner_img) {
 
   .banner-img {
     width: 100%;
-    // height: 380px;
     object-fit: cover;
     background: #f0f0f0;
     display: block;
@@ -324,7 +378,7 @@ if (brandModule?.banner_img) {
     .brand-card {
       flex: 0 0 80px;
       height: 80px;
-       padding: 0 2px;
+      padding: 0 2px;
       background: #ffffff;
       border-radius: 12px;
       display: flex;
@@ -425,21 +479,6 @@ if (brandModule?.banner_img) {
       line-height: 1.4;
     }
 
-    .goods-tags {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-
-      .tag {
-        font-size: 10px;
-        color: #ed2e33;
-        background: #fff0f0;
-        padding: 1px 4px;
-        border-radius: 4px;
-      }
-    }
-
     .goods-bottom {
       display: flex;
       justify-content: space-between;
@@ -458,20 +497,6 @@ if (brandModule?.banner_img) {
         font-size: 16px;
         font-weight: bold;
       }
-    }
-
-    .add-cart-btn {
-      font-weight: bold;
-      width: 20px;
-      height: 20px;
-      background: #ed2e33;
-      color: #fff;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      cursor: pointer;
     }
   }
 }

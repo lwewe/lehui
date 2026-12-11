@@ -339,7 +339,7 @@ export default {
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-    padding: 0 10px;
+    padding: 0 10px;word-break: break-all; 
   }
 
   .h-spec {

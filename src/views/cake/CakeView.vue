@@ -53,7 +53,8 @@
 
     </div>
     <!-- ================= 结束 ================= -->
-    <div class="cakeBrand cakeBrand2" style="display: none;" v-if="brandList.length > 0" @click="toOtherNext('/birthdayCake')">
+    <div class="cakeBrand cakeBrand2" style="display: none;" v-if="brandList.length > 0"
+      @click="toOtherNext('/birthdayCake')">
       <div class="brandtitleBox">
         <div class="title"></div>
         <div class="seeAll">
@@ -91,6 +92,7 @@
     <!-- 更多推荐 / 商品列表 -->
     <div class="listBox">
       <!-- 列表标题与排序筛选 (吸顶) -->
+       
       <!-- <div class="list-header" :class="{ 'is-fixed': show }">
         <div class="list-title">更多推荐</div>
         <div class="filter-bar">
@@ -101,6 +103,9 @@
           </div>
         </div>
       </div> -->
+      <div style="margin: auto;width: 100%;text-align: center;">
+        <img src="../../assets/tj.png" alt="" style="width: 50%;">
+      </div>
 
       <div style="text-align: center;display: none;">
 
@@ -110,23 +115,18 @@
 
       </div>
       <!-- 商品网格 -->
-       <!-- ================= Tab 切换栏 ================= -->
-<div class="scroll-tab-wrapper">
-  <div class="scroll-tab-scroll">
-    <div 
-      v-for="(tab, index) in foodTabs" 
-      :key="index" 
-      class="tab-item" 
-      :class="{ active: currentFoodTab === tab.id }"
-      @click="switchFoodTab(tab.id)"
-    >
-      <!-- 主标题 -->
-      <div class="tab-title">{{ tab.title }}</div>
-      <!-- 副标题（选中时展示，未选中只留文字） -->
-      <div class="tab-desc">{{ tab.desc }}</div>
-    </div>
-  </div>
-</div>
+      <!-- ================= Tab 切换栏 ================= -->
+      <div class="scroll-tab-wrapper">
+        <div class="scroll-tab-scroll">
+          <div v-for="(tab, index) in foodTabs" :key="index" class="tab-item"
+            :class="{ active: currentFoodTab === tab.id }" @click="switchFoodTab(tab.id)">
+            <!-- 主标题 -->
+            <div class="tab-title">{{ tab.title }}</div>
+            <!-- 副标题（选中时展示，未选中只留文字） -->
+            <div class="tab-desc">{{ tab.desc }}</div>
+          </div>
+        </div>
+      </div>
       <div class="product-grid">
         <div class="product-item" v-for="item in productList" :key="item.id" @click="toProductDetail(item)">
           <div class="img-box">
@@ -152,7 +152,7 @@
 </template>
 
 <script>
-import { getCakeIndex, getCakeBirthday,getCakeSyProduct } from "@/api/lehuicake";
+import { getCakeIndex, getCakeBirthday, getCakeSyProduct } from "@/api/lehuicake";
 import City from "@/components/Citycake.vue";
 
 export default {
@@ -338,7 +338,7 @@ export default {
       const isSearch = !!this.searchValue;
       const request = isSearch
         ? getCakeBirthday({ keyword: this.searchValue, cid: this.cid, type: this.currentType, page: pageno, limit: 10 })
-        : getCakeSyProduct({ cid: this.cid, fid: this.currentFoodTab, page: pageno, limit: 10 });
+        : getCakeSyProduct({ cid: this.cid, fid: 0, page: pageno, limit: 10 });
 
       request.then(res => {
         this.isLoading = false
@@ -857,7 +857,7 @@ export default {
 /* ================= 平分宽度的四宫格 Tab ================= */
 .scroll-tab-wrapper {
   width: 100%;
-   margin-bottom: 10px;
+  margin-bottom: 10px;
   box-sizing: border-box;
 
   .scroll-tab-scroll {
@@ -867,10 +867,12 @@ export default {
   }
 
   .tab-item {
-    flex: 1; /* ✅ 核心：让四个 Tab 平分 100% 宽度 */
+    flex: 1;
+    /* ✅ 核心：让四个 Tab 平分 100% 宽度 */
     display: flex;
     flex-direction: column;
-    align-items: center; /* 文字居中 */
+    align-items: center;
+    /* 文字居中 */
     justify-content: center;
     cursor: pointer;
     transition: all 0.2s ease-in-out;
@@ -897,7 +899,7 @@ export default {
     /* 选中状态 */
     &.active {
       .tab-title {
-        font-size: 16px; 
+        font-size: 16px;
         font-weight: bold;
         color: #2a1a14;
       }

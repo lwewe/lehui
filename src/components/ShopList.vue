@@ -1,21 +1,15 @@
 <template>
   <div class="shop-card" @click="toDetail">
     <div class="img-wrapper">
-      <img 
-        class="shop-img" 
-        :src="imgSrc" 
-        :alt="listItem.title" 
-        loading="lazy"  
-        referrerpolicy="no-referrer" 
-        @error="handleImgError"
-      >
+      <img class="shop-img" :src="imgSrc" :alt="listItem.title" loading="lazy" referrerpolicy="no-referrer"
+        @error="handleImgError">
     </div>
     <div class="shop-info">
       <div class="shop-title"> {{ listItem.title }}</div>
-      <span style=" 
+      <span v-if="listItem.platform" style=" 
        background-color: #DD0A09;color: #ffffff;border-radius: 2px;font-size: 10px;font-weight: 400;
        line-height: 14px;padding: 1px 2px; "> {{ getPlatformName(listItem.platform, listItem.jd_type) }}</span>
-      
+
       <div class="shop-price-box">
         <span class="price-symbol">¥</span>
         <span class="price">{{ formatPrice(listItem.sell_price) }}</span>
@@ -77,8 +71,10 @@ export default {
     },
     getPlatformName,
     toDetail() {
+
       const item = this.listItem;
       const platform = Number(item.platform) || 0;
+      console.log(item)
 
       // 鲜花
       if (platform === 5) {
@@ -94,7 +90,7 @@ export default {
         this.$router.push({
           path: '/HemaDetail',
           query: {
-            product_id: item.product_id || item.third_product_id,homeFlg:1
+            product_id: item.product_id || item.third_product_id, homeFlg: 1
           }
         })
         return

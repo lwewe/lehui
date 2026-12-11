@@ -26,8 +26,18 @@ import FilmCardorderInfo from "@/views/film/order/CardorderInfo.vue";
 import FilmConsumptionRecords from "@/views/film/freeca/ConsumptionRecords.vue";
 import FilmRechargeRecords from "@/views/film/freeca/RechargeRecords.vue";
 
+
+import MusicMemberfilm from '@/views/film/member/MusicMember.vue';
+import ReadMemberfilm from '@/views/film/member/ReadMember.vue';
+import NetMemberfilm from '@/views/film/member/NetMember.vue';
+import MemberClassfilm from "@/views/film/member/MemberClass.vue";
+import MemberIndexfilm from "@/views/film/member/MemberIndex.vue"
+import CouponsDetailfilm from "@/views/film/member/CouponsDetail.vue";
+
+
+
 const filmRoutes = [
-     { path: '/filmindex', component: FilmIndex, meta: { title: '电影首页' } },
+    { path: '/filmindex', component: FilmIndex, meta: { title: '电影首页' } },
     { path: '/filmdetail', component: FilmDetail, meta: { title: '电影详情' } },
     { path: '/hotlist', component: HotList, meta: { title: '热映榜单', keepAlive: true, keep: true } },
     { path: '/multiplex', component: Multiplex, meta: { title: '影城' } },
@@ -42,6 +52,43 @@ const filmRoutes = [
     { path: '/filmCardorderInfo', component: FilmCardorderInfo, meta: { title: '福利卡订单详情' } },
     { path: '/filmConsumptionRecords', component: FilmConsumptionRecords, meta: { title: '消费记录' } },
     { path: '/filmRechargeRecords', component: FilmRechargeRecords, meta: { title: '充值记录' } },
+
+    { path: '/memberindexfilm', component: MemberIndexfilm, meta: { title: '会员', } },
+
+    { path: '/couponsDetailfilm', component: CouponsDetailfilm, meta: { title: '详情' } },
+    {
+        path: '/memberClassfilm',
+        component: MemberClassfilm,
+        meta: {
+            title: '会员',
+        },
+    }, {
+        path: '/netmemberfilm',
+        component: NetMemberfilm,
+        meta: {
+            title: '网络工具',
+            keepAlive: true,
+            keep: true,
+        },
+    },
+    {
+        path: '/readmemberfilm',
+        component: ReadMemberfilm,
+        meta: {
+            title: '阅读会员',
+            keepAlive: true,
+            keep: true,
+        },
+    }, {
+        path: '/musicmemberfilm',
+        component: MusicMemberfilm,
+        meta: {
+            title: '音乐会员',
+            keepAlive: true,
+            keep: true,
+        },
+    },
+
 ];
 
 export default filmRoutes;

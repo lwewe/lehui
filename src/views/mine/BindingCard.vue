@@ -17,8 +17,9 @@
 </template>
 
 <script>
-import VConsole from 'vconsole';
-const vConsole = new VConsole(); // 调试用，上线后建议删除这两行
+
+// import VConsole from 'vconsole';
+// const vConsole = new VConsole(); // 调试用，上线后建议删除这两行
 import { bindingcard, scanbinding, getWechat } from "@/api/lhcard";
 import wx from "weixin-js-sdk";
 

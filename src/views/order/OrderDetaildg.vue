@@ -87,6 +87,19 @@
           <div class="shopPriceText">微信支付金额</div>
           <div class="price price1"><span style="font-size: 10px;">￥</span>{{ detail.total_fee }}</div>
         </div>
+
+        <div class="shopPrice" v-if="detail">
+          <div class="shopPriceText">订单状态</div>
+          <div class="price  ">
+            <span v-if="detail.orderinfos.flag == 3" > {{ getDgStatusText(detail.orderinfos.dg_status) }}</span>
+            <span v-if="detail.orderinfos.flag == 4">{{ getDgStatusText(detail.orderinfos.state) }}</span>
+
+
+           
+
+
+          </div>
+        </div>
       </div>
     </div>
 
@@ -118,6 +131,24 @@ export default {
     }
   },
   methods: {
+    getDgStateText(state) {
+      const map = {
+        0: '待确认',
+        1: '未发货',
+        2: '已发货',
+        3: '已完成',
+        4: '已取消'
+      };
+      return map[Number(state)] ?? '未知状态';
+    },
+    getDgStatusText(status) {
+      const map = {
+        1: '已分配',
+        2: '已配送',
+        4: '已取消'
+      };
+      return map[Number(status)] ?? '';
+    },
     copyText(text) {
       if (!text) return;
       const str = String(text).trim();
@@ -230,6 +261,7 @@ export default {
       this.detail = {
         order_no: order.order_no || orderinfo.order_no || '',
         add_time: order.add_time || orderinfo.add_time,
+        orderinfos:orderinfo,
         total_price: order.zongji || 0,
         total_fee: wechatPay,        // 微信支付
         fuli_pay: pay.fuli,          // 福利卡支付

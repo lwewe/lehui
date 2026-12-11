@@ -213,6 +213,10 @@ export default {
     // 权益查看
     RightsRecord(item) {
       console.log("查看权益:", item);
+      this.$router.push({
+        path: "/RightsRecord",
+        query: { id: item.pid, cardid: item.id, cardName: "乐汇卡" }
+      });
     },
     // 合并模式：勾选/取消卡片
     toggleCard(item) {
@@ -381,10 +385,10 @@ export default {
   border-radius: 12px;
   padding: 16px;
   height: 130px;
-  background: url(../../assets/lhbg.png) no-repeat;
+  background: url('http://lh.bjyxfl.com/webIndex/imgs/cardbg.png') no-repeat;
   background-size: cover;
   /* 统一粉色乐汇卡 */
-  color: #333;
+  color:  #D94F41;
   overflow: hidden;
   position: relative;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
@@ -399,7 +403,7 @@ export default {
   width: 120px;
   height: 120px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.15);
+  /* background: rgba(255, 255, 255, 0.15); */
   pointer-events: none;
 }
 
@@ -470,14 +474,13 @@ export default {
 }
 
 .use-btn {
-  background: #eab978;
+  background: #D94F41;
   border: none;
   padding: 6px 16px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: bold;
-  color: #1c1c1e;
-  ;
+  color: #ffffff;
   cursor: pointer;
   position: relative;
   top: 19px;

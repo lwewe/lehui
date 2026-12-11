@@ -16,6 +16,7 @@
       </div>
     </div>
 
+
     <!-- 3. 蓝色背景区域 -->
     <div class="blue-bg-container">
       <!-- 动态渲染每个板块 -->
@@ -283,6 +284,7 @@ export default {
         overflow: hidden;
         margin-bottom: 2px;
         padding: 0 10px;
+        word-break: break-all;
       }
 
       .item-bottom {

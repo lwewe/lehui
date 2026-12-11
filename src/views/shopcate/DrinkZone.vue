@@ -32,12 +32,13 @@
       <div class="promo-right">
         <!-- 块1：鲜冷牛奶 -->
         <div class="right-item blue-bg">
-          <div class="right-header" @click="DrinkFreshMilkPage(8, 6, 0)">
+          <div class="right-header" @click="DrinkFreshMilkPage(8, 6, 0,'鲜冷牛奶')">
             <span class="main">鲜冷牛奶</span>
             <span class="view-btn">GO</span>
           </div>
           <div class="right-imgs">
-            <div class="right-good" v-for="(item, index) in superTop1" :key="index" @click="goToDetail(item)">
+            <div class="right-good" v-for="(item, index) in superTop1" :key="index" @click="DrinkFreshMilkPage(8, 6, 0,'鲜冷牛奶')">
+              <!-- goToDetail(item) -->
               <img :src="item.img" alt="" />
               <div class="capsule-btn blue">{{ item.title }}</div>
             </div>
@@ -52,7 +53,7 @@
             <span class="view-btn" style="background-color: #FF7A7A;">GO</span>
           </div>
           <div class="right-imgs">
-            <div class="right-good" v-for="(item, index) in superTop" :key="index" @click="goToDetail(item)">
+            <div class="right-good" v-for="(item, index) in superTop" :key="index" @click="DrinkHotRankList()">
               <img :src="item.img" alt="" />
               <div class="capsule-btn pink">{{ item.title }}</div>
             </div>
@@ -277,8 +278,8 @@ export default {
       this.$router.push({ path: '/DrinkHotRankListadd', query: { id: this.$route.query.id } }
       );
     },
-    DrinkFreshMilkPage(id, nav, index) {
-      this.$router.push({ path: '/DrinkFreshMilkPageadd', query: { id: id, nav: nav, index: index } });
+    DrinkFreshMilkPage(id, nav, index,titls) {
+      this.$router.push({ path: '/DrinkFreshMilkPageadd', query: { id: id, nav: nav, index: index ,title:titls} });
     },
     goBack() {
       this.$router.go(-1);

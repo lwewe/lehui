@@ -424,6 +424,8 @@ export function orderConfirm(data) {
         ...data
     });
 }
+
+
 export function editInfo(data) {
     return setaxios.post("/jdtmshop/editInfo", {
         channel_no: store.state.channel_no,
@@ -504,3 +506,23 @@ export function zoneList(data) {
     ...data
   });
 }
+
+
+export function dingdanDetail(data) {
+  return setaxios.post("/zhanfuma/dingdandetail", {
+    channel_no: store.state.channel_no,
+    token: localStorage.getItem("token"),
+    ...data
+  });
+}
+
+
+export function dingdanDetailsc(data) {
+  return setaxios.post("/h5/dingdandetail", {
+    channel_no: store.state.channel_no,
+    token: localStorage.getItem("token"),
+    ...data
+  });
+}
+
+ 

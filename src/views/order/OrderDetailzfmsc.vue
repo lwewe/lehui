@@ -51,7 +51,8 @@
       <div class="card-title">支付信息</div>
       <div class="card-row">
         <div class="row-label">支付状态</div>
-        <div class="row-value" :class="{ unpaid: !detail.pay_time }">
+        <!-- <div class="row-value" :class="{ unpaid: !detail.pay_time }"> -->
+        <div class="row-value" :class="{ unpaid: detail.status !== 1 }">
           {{ detail.status_name || '-' }}
         </div>
       </div>
@@ -103,6 +104,8 @@
 </template>
 
 <script>
+import { dingdanDetailsc } from "@/api/lhjdtm";
+
 export default {
   name: "OrderDetailZfmsc",
   data() {
@@ -181,6 +184,30 @@ export default {
     }
   },
   methods: {
+    async fetchDetail(order) {
+  const { id, type } = order
+  if (!id || !type) return
+  this.detailLoading = true
+  try {
+    const res = await dingdanDetailsc({ id: String(id), type: String(type) })
+    const data = res && res.code === 200 ? res.data : null
+    const detail = data && data.order_show   // ← 主体在 order_show，不是 data
+    if (!detail || !Object.keys(detail).length) return
+    const merged = { ...order, ...detail }
+    // 顺带挂上第三方数据，方便商品列表等扩展读取
+    merged.order_product = data.order_product || {}
+    merged.third_order = data.order || {}
+    // 接口只给 status 数字，补页面要显示的状态文字
+    const payStatusText = { 0: '未支付', 1: '已支付', 2: '已退款' }
+    merged.status_name = payStatusText[detail.status] || order.status_name || '-'
+    this.detail = merged
+  } catch (e) {
+    console.error('获取订单详情失败:', e)
+  } finally {
+    this.detailLoading = false
+  }
+},
+
     parseData(val) {
       if (!val) return {}
       if (typeof val === 'object') return val
@@ -260,23 +287,37 @@ export default {
       window.location.href = localStorage.getItem("kefu")
     }
   },
+  // created() {
+  //   // 列表跳转时传的是整条订单数据，这里兼容对象 / JSON 字符串两种形式
+  //   const raw = this.$route.query.order_id
+  //   if (!raw) {
+  //     this.$toast && this.$toast('缺少订单参数')
+  //     return
+  //   }
+  //   if (typeof raw === 'object') {
+  //     this.detail = raw
+  //   } else {
+  //     try {
+  //       this.detail = JSON.parse(raw)
+  //     } catch (e) {
+  //       this.$toast && this.$toast('订单数据解析失败')
+  //     }
+  //   }
+  // }
   created() {
-    // 列表跳转时传的是整条订单数据，这里兼容对象 / JSON 字符串两种形式
-    const raw = this.$route.query.order_id
-    if (!raw) {
-      this.$toast && this.$toast('缺少订单参数')
-      return
-    }
-    if (typeof raw === 'object') {
-      this.detail = raw
-    } else {
-      try {
-        this.detail = JSON.parse(raw)
-      } catch (e) {
-        this.$toast && this.$toast('订单数据解析失败')
-      }
+  const raw = this.$route.query.order_id
+  if (!raw) { this.$toast && this.$toast('缺少订单参数'); return }
+  let order = null
+  if (typeof raw === 'object') order = raw
+  else {
+    try { order = JSON.parse(raw) } catch (e) {
+      this.$toast && this.$toast('订单数据解析失败'); return
     }
   }
+  this.detail = order        // 路由数据兜底，接口失败不白屏
+  this.fetchDetail(order)    // 调接口刷新
+},
+
 }
 </script>
 

@@ -581,7 +581,7 @@ const routes = [
         path: '/JingzaoSuperValuenew',
         component: JingzaoSuperValuenew,
         meta: {
-            title: '推荐',
+            title: '好物推荐',
             keepAlive: true
         }
     },
@@ -610,7 +610,7 @@ const routes = [
             keepAlive: true
         }
     },
-{
+    {
         path: '/StoreNewhm',
         component: StoreNewhm,
         meta: {
@@ -808,7 +808,7 @@ const routes = [
         path: '/TissZoneLightFoodZone',
         component: TissZoneLightFoodZone,
         meta: {
-            title: '纸巾区',
+            title: '护理',
             keepAlive: true
         }
     },
@@ -817,7 +817,7 @@ const routes = [
         path: '/TissueAddNew',
         component: TissueAddNew,
         meta: {
-            title: '纸巾区',
+            title: '好物上新',
             keepAlive: true
         }
     },
@@ -886,7 +886,7 @@ const routes = [
         path: '/TissueSuperHotRankList',
         component: TissueSuperHotRankList,
         meta: {
-            title: '纸巾区',
+            title: '超值爆款',
             keepAlive: true
         }
     },
@@ -1090,7 +1090,13 @@ VueRouter.prototype.push = function push(location, onResolve, onReject) {
 // ==========================================
 router.beforeEach((to, from, next) => {
     // 1. 设置页面标题
-    document.title = to.meta.title || '悦享聚汇';
+    // document.title = to.meta.title || '悦享聚汇';
+    if (to.meta._originTitle === undefined) {
+        to.meta._originTitle = to.meta.title
+    }
+    const title = to.query.title || to.meta._originTitle || '悦享聚汇'
+    to.meta.title = title        // 顶部导航栏读 $route.meta.title 时靠这行
+    document.title = title       // 浏览器/微信 H5 标题栏
 
     // 2. 获取当前 Token
     const token = localStorage.getItem("token");

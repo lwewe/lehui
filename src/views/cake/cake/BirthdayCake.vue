@@ -58,7 +58,7 @@
     >
       <div class="bannerBox">
         <div class="bannerImg">
-          <img class="img" :src="item.album_image_path || item.image_path" alt="" draggable="false" />
+          <img class="img" :src="item.image_path" alt="" draggable="false" />
         </div>
       </div>
       <div class="sortText">{{ item.name }}</div>
@@ -202,7 +202,7 @@ export default {
       ],
       synthesisId: 1,
 
-      banner: require('@/assets/dangao/dangaoback.png'),
+      banner:'http://lh.bjyxfl.com/webIndex//imgs/cakebs.png',
       debounceTimer: null,
       isLoading: false,
       listLoading: false,
@@ -318,7 +318,7 @@ changeBrand(brandId) {
         cid: this.cid,
         flag: 1,
         page: 1,
-        limit: 20,
+        limit:999,
         keyword,
       })
         .then((res) => {

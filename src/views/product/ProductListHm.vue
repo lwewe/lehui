@@ -49,7 +49,7 @@
         </div>
       </div>
       <!-- ✅ 小分类（横向滚动） -->
-      <div class="sub-category-bar" v-if="subCategories.length > 0"  style="display: none;">
+      <div class="sub-category-bar" v-if="subCategories.length > 0" style="display: none;">
         <div class="sub-scroll">
           <div class="sub-item" :class="{ active: activeSubId === 0 }" @click="changeSubCategory(0)">
             全部
@@ -93,27 +93,32 @@
           </div>
           <div class="title">全部筛选</div>
 
-          <!-- 价格筛选 -->
-          <div class="listItem">
-            <div class="titleItem">价格筛选</div>
-            <div class="priceBox">
-              <div class="inpBox">
-                <input class="inp" type="number" v-model="bottomPrice" placeholder="最低价">
-              </div>
-              <div>-</div>
-              <div class="inpBox">
-                <input class="inp" type="number" v-model="highestPrice" placeholder="最高价">
-              </div>
+          <!-- 品牌筛选 -->
+          <div class="listItem" v-if="brandGroups.length > 0">
+            <div class="titleItem">品牌</div>
+            <div class="brandSearch">
+              <input v-model="brandKeyword" class="brandSearchInput" placeholder="搜索品牌" />
             </div>
-          </div>
 
-          <!-- 平台筛选 -->
-          <div class="listItem">
-            <div class="titleItem">平台</div>
-            <div class="brandBox">
-              <div class="sortText" v-for="item in platformList" :key="item.id"
-                :class="{ sortText1: platform == item.id }" @click="changePlatform(item.id)">
-                {{ item.name }}
+            <div class="brandListWrap">
+              <div class="brandGroupBox" ref="brandGroupBox">
+                <div class="brandGroup" v-for="group in filteredBrandGroups" :key="group.letter"
+                  :data-letter="group.letter">
+                  <div class="letter">{{ group.letter }}</div>
+                  <div class="brandBox">
+                    <div class="sortText" v-for="item in group.list" :key="item.id"
+                      :class="{ sortText1: brandId == item.id }" @click="changeBrand(item.id)">
+                      {{ item.name }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 右侧字母索引 -->
+              <div class="letterIndex">
+                <div v-for="letter in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('')" :key="letter"
+                  :class="{ active: activeLetter === letter, disabled: !availableLetters.includes(letter) }"
+                  @click="scrollToLetter(letter)">{{ letter }}</div>
               </div>
             </div>
           </div>
@@ -146,7 +151,7 @@
 <script>
 import axios from 'axios';
 import NewShopList from "@/components/NewShopList.vue";
-import { searchProduct, productList, categoryList } from "@/api/lhjdtm";
+import { searchProduct, productList, categoryList, ProductBrandList } from "@/api/lhjdtm";
 
 export default {
   name: "ProductList",
@@ -166,7 +171,7 @@ export default {
       highestPrice: "",
       showAll: false,
       showSynthesis: false,
-      platform: 0, 
+      platform: 0,
       jd_type: '',     // 新增
       platformList: [
         { id: 0, name: '全部' },
@@ -196,6 +201,10 @@ export default {
       cancelTokenSource: null,
       timer: null,
       total: 0,
+      brandGroups: [],     // 品牌分组数据
+      brandId: '',         // 当前选中的品牌 id
+      brandKeyword: '',    // 品牌搜索关键词
+      activeLetter: '',    // 右侧字母索引高亮
     }
   },
   computed: {
@@ -205,9 +214,70 @@ export default {
     },
     priceActive() {
       return this.synthesisId === 4 || this.synthesisId === 5;
+    },
+    filteredBrandGroups() {
+      const kw = this.brandKeyword.trim().toLowerCase();
+      if (!kw) return this.brandGroups;
+      return this.brandGroups.map(g => ({
+        ...g, list: g.list.filter(b => b.name.toLowerCase().includes(kw))
+      })).filter(g => g.list.length > 0);
+    },
+    availableLetters() {
+      return this.filteredBrandGroups.map(g => g.letter);
     }
   },
   methods: {
+    // 点右侧字母，滚到对应分组
+    scrollToLetter(letter) {
+      if (!this.availableLetters.includes(letter)) return;
+      this.activeLetter = letter;
+      this.$nextTick(() => {
+        const box = this.$refs.brandGroupBox;
+        const el = box && box.querySelector('[data-letter="' + letter + '"]');
+        if (box && el) box.scrollTop = el.offsetTop;
+      });
+    },
+    // 点品牌，再点一次取消
+    changeBrand(id) {
+      this.brandId = (this.brandId == id) ? '' : id;
+    },
+
+    // ✅ 获取品牌列表，按 A/B/C/D 分组
+    async fetchBrandList() {
+      try {
+        const res = await ProductBrandList({ shop_cate_id: this.shop_cate_id ,platform:4});
+        if (res.code != 200) return;
+        const data = res.data && res.data.data ? res.data.data : res.data;
+
+        let groups = [];
+        if (Array.isArray(data)) {
+          // 格式1：平铺数组 [{ id, name, letter:'A' }]
+          const map = {};
+          data.forEach(b => {
+            const letter = (b.letter || b.initial || b.abc || '#').toString().toUpperCase().charAt(0);
+            if (!map[letter]) map[letter] = [];
+            map[letter].push({ id: b.id, name: b.name || b.brand_name || b.title });
+          });
+          groups = Object.keys(map).sort().map(k => ({ letter: k, list: map[k] }));
+        } else if (data && typeof data === 'object') {
+          // 格式2：分组对象 { A:[{id,name}], B:[...] }
+          groups = Object.keys(data).sort((a, b) => {
+            if (a === '#') return 1;    // # 放最后
+            if (b === '#') return -1;
+            return a.localeCompare(b);
+          }).map(k => ({
+            letter: k,
+            list: (data[k] || []).map(b => ({
+              id: b.id,
+              name: b.name || b.brand_name || b.title
+            }))
+          }));
+        }
+        this.brandGroups = groups;
+      } catch (err) {
+        console.error('获取品牌失败:', err);
+      }
+    },
     scrollToActiveTop(retry = 0) {
       this.$nextTick(() => {
         const container = this.$refs.topCategoryScroll;   // 必须在回调里
@@ -243,7 +313,7 @@ export default {
           limit: 100,
           pid: 0,
           with_children: 1,
-          platform:4
+          platform: 4
         });
 
         if (res.code === 200 || res.code === 0) {
@@ -361,6 +431,7 @@ export default {
 
     // 点击大分类
     changeTopCategory(id) {
+      this.brandId = ''
       // 如果点的是同一个大分类且已经在“全部”，不重复请求
       if (this.activeTopId === id && this.activeSubId === 0) return;
 
@@ -374,6 +445,7 @@ export default {
       // 请求商品数据
       this.fetchData(true);
       this.scrollToActiveTop();
+      this.fetchBrandList()
     },
 
     // 点击小分类
@@ -585,6 +657,8 @@ export default {
 
     // 重置筛选
     resetting() {
+      this.brandId = '';
+      this.brandKeyword = '';
       this.platform = 0;
       this.bottomPrice = '';
       this.highestPrice = '';
@@ -619,13 +693,20 @@ export default {
     console.log('productList 读到 shop_cate_id =', shopCateId, '类型 =', typeof shopCateId)
     console.log('this.shop_cate_id =', this.shop_cate_id)
     // platform
-        const platform = this.$route.query.platform;
+    const platform = this.$route.query.platform;
     this.platform = (platform !== undefined && platform !== '') ? Number(platform) : 0;
 
     const jdType = this.$route.query.jd_type;
     this.jd_type = (jdType !== undefined && jdType !== '') ? Number(jdType) : '';
 
+
+
+    const brandId = this.$route.query.brand_id;
+    this.brandId = (brandId !== undefined && brandId !== '') ? Number(brandId) : '';
+
+
     await this.fetchCategory();
+    this.fetchBrandList();
     this.fetchData(true);
 
     // 分类树拿到后，DOM 更新完，滚一次
@@ -647,7 +728,7 @@ export default {
         const newId = raw ? Number(raw) : '';
 
         // platform
-          const platform = newQuery.platform;
+        const platform = newQuery.platform;
         this.platform = (platform !== undefined && platform !== '') ? Number(platform) : 0;
 
         const jdType = newQuery.jd_type;
@@ -1036,4 +1117,81 @@ export default {
     }
   }
 }
+
+
+/* ===== 品牌筛选样式（从第一个文件搬过来） ===== */
+.brandSearch {
+  margin-top: 10px;
+}
+
+.brandSearchInput {
+  width: 100%;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 30px;
+  background: #F6F6F6;
+  font-size: 13px;
+}
+
+.brandGroupBox {
+  margin-top: 12px;
+  max-height: 50vh;
+  overflow-y: auto;
+  padding-right: 24px;
+  position: relative;   /* 关键！scrollToLetter 的 offsetTop 靠它定位 */
+}
+
+.brandGroup {
+  margin-bottom: 10px;
+
+  .letter {
+    position: sticky;   /* 字母吸顶 */
+    top: 0;
+    z-index: 2;
+    background: #fff;
+    color: #999;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 4px 0;
+    border-bottom: 1px solid #eee;
+  }
+}
+
+.brandListWrap {
+  position: relative;   /* 字母索引相对它定位 */
+}
+
+.letterIndex {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9;
+  font-size: 11px;
+  line-height: 14px;
+  user-select: none;
+
+  div {
+    cursor: pointer;
+    color: #666;
+
+    &.active {
+      color: #CD3638;
+      font-weight: bold;
+    }
+
+    &.disabled {
+      color: #ddd;
+      pointer-events: none;
+    }
+  }
+}
+
 </style>
