@@ -125,7 +125,7 @@ export default {
 }
 .bnner {}
 .centerBox {
-  padding: 0px 15px 65px;
+  padding: 0px 10px 65px;
   .priceBox {
     background-color: white;
     border-radius: 8px;

@@ -194,3 +194,7 @@ export function kaquanWxpay(data) {
 export function kaquanPaySuccess(data) {
     return setaxios.post('/kaquan/pay_success', data)
 }
+
+export function kqOrderDetail(data) {
+    return setaxios.post('/kaquan/kqorder', data)
+}

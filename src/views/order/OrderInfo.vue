@@ -64,14 +64,15 @@
 
 
                     <div class="express-action">
+
+
+                      <span v-if="goods.express_no" @click.stop="goLogistics(goods.order_id, goods.delivery)"
+                        class="logistics-btn">查看物流</span>
+
                       <div class="status" :class="getStatusClass(sub.status)">
                         {{ sub.status_name }}
                       </div>
-                      <!-- <span class="express-text">{{ goods.express_company || '快递' }} <span v-if="goods.express_no">({{
-            goods.express_no }})</span></span> -->
-                      <span v-if="goods.express_no" @click.stop="goLogistics(goods.order_id, goods.delivery)"
-                        class="logistics-btn">查看物流</span>
-                      <!-- {{ sub.platform }} -->
+
                     </div>
 
                   </div>
@@ -121,18 +122,28 @@
                       <span class="fs14">{{ goods.title }}</span> <span class="cl8">{{ item.status_name }}</span>
                     </div>
                   </template>
-                  <template v-if="[1, 2, 5, 7, 12, 22, 4].includes(Number(item.platform))">
-                    <div class="fs12  txtrg">
-                      <span class="cl8">{{ item.status_name }}</span>
-                    </div>
-                  </template>
+
                   <div class="specs1" v-if="goods.spec_name"><span class="specs">{{ goods.spec_name }}</span></div>
                   <div class="price-line">
                     <span class="unit-price"><span style="font-size: 10px;">￥</span>{{ goods.sell_price }}</span>
                     <span class="count">x{{ goods.quantity }}</span>
                   </div>
 
+                  <template v-if="[1, 2, 5, 7, 12, 22, 4].includes(Number(item.platform))">
 
+                    <div class="fs12  txtrg " style="display: flex;justify-content: space-between; padding-top: 4px;">
+
+                      <span v-if="goods.express_no && !item.isGroup && ![15, 16, 17, 18, 21, 23, 24].includes(Number(item.platform))"
+                        style=" font-size: 12px; color: #000;  "
+                        @click.stop="handleActionwl('viewLogistics', goods, $event)">*查看物流*</span>
+                      <span class="cl8">{{ item.status_name }}</span>
+                      <!-- <button v-if="!item.isGroup && ![15, 16, 17, 18, 21, 23, 24].includes(Number(item.platform))"
+                    class="btn" @click.stop="handleAction('viewLogistics', item, $event)">-</button> -->
+
+
+
+                    </div>
+                  </template>
                   <!-- <div class="express-action" v-if="item.status === 2 || item.status === 7 || goods.express_no"
                     @click.stop="goLogistics(goods.order_id, goods.delivery)">
                     <span class="express-text">{{ goods.express_company || '快递' }} <span v-if="goods.express_no">({{
@@ -222,9 +233,9 @@
                   <button class="btn" v-if="[21].includes(Number(item.platform))"
                     @click.stop="handleActiondc('viewDetail', item, $event)">点餐详情</button>
 
-                  <button
-                    v-if="!item.isGroup && item.platform != 21 && item.platform != 15 && item.platform != 16 && item.platform != 17 && item.platform != 18"
-                    class="btn" @click.stop="handleAction('viewLogistics', item, $event)">查看物流</button>
+
+                  <!-- <button v-if="!item.isGroup && ![15, 16, 17, 18, 21, 23, 24].includes(Number(item.platform))"
+                    class="btn" @click.stop="handleAction('viewLogistics', item, $event)">查看物流-</button> -->
                   <button class="btn" @click.stop="orderConfirms(item, $event)" v-if="item.platform == 2">确认收货</button>
 
                 </template>
@@ -390,7 +401,7 @@ export default {
       const map = {
         1: '京东', 2: '天猫', 3: '京东京造', 4: '盒马', 5: '鲜花',
         12: '途虎', 15: '展付码', 16: '在线商城', 17: '电影',
-        18: '演出', 19: '蛋糕', 20: '电子券', 21: '点餐', 22: '烘焙'
+        18: '演出', 19: '蛋糕', 20: '电子券', 21: '点餐', 22: '烘焙', 23: '商城', 24: '商城'
       };
       if (map[p]) return map[p];
       return this.getPlatformName(platform, jdType);
@@ -599,7 +610,54 @@ export default {
           status_name: item.orderstatus_name || item.status_name || '支付成功'
         };
       }
+      // 会员 / 商城（platform 23 / 24）
+      if (platform === 23 || platform === 24 || biz === 'kqhy' || biz === 'sc') {
+        const kq = item.kaquan || {};
+        const goods = item.goods || item.items || [];
+        const first = goods[0] || {};
 
+        const title = kq.title || first.title || item.product_title || item.platform_name || '订单';
+        const img = kq.img || first.img || item.product_img || '';
+        const price = Number(kq.price ?? first.sell_price ?? item.total_fee ?? item.danjia ?? 0);
+        const qty = Number(item.number ?? first.quantity ?? 1);
+
+        const items = goods.length
+          ? goods.map(g => ({
+            img: g.img || img,
+            title: g.title || title,
+            spec_name: g.spec_name || g.gueige || kq.gueige || '',
+            sell_price: Number(g.sell_price ?? g.price ?? price),
+            quantity: Number(g.quantity ?? g.num ?? qty)
+          }))
+          : [{
+            img,
+            title,
+            spec_name: kq.gueige || '',
+            sell_price: price,
+            quantity: qty
+          }];
+
+        // 状态：ord_bs 优先，flag=0 时用 flag_name（如「失败」）
+        let status = item.ord_bs ?? item.status ?? item.order_status;
+        let statusName = item.status_name || item.order_status_name || item.flag_name || '';
+        if (Number(status) === 2 && Number(item.flag) === 0) {
+          statusName = item.flag_name || '失败';
+        }
+
+        return {
+          ...item,
+          product_img: img,
+          product_title: title,
+          sell_price: price,
+          total_price: Number(item.total_fee ?? price * qty),
+          pay_amount: Number(item.wxtotal_fee ?? item.total_fee ?? price * qty),
+          quantity: qty,
+          items,
+          status,
+          status_name: statusName,
+          add_time_text: item.add_time_text || ''
+        };
+      }
       // 其他非 jdtm 订单（展付码、线上商城等）
       if (biz !== 'jdtm') {
         return {
@@ -633,7 +691,9 @@ export default {
 
           express_company: goods.express_company || order.express_company || '',
           express_no: goods.express_no || order.express_no || '',
-          delivery: goods.delivery || order.delivery || null
+          delivery: goods.delivery || order.delivery || null,
+          express_list: goods.express_list,
+          ids: goods.id
 
         }));
       }
@@ -707,6 +767,16 @@ export default {
 
       if (Number(item.platform) === 22) {
         this.$router.push({ path: '/OrderDetailhb', query: { id: item.id } });
+        return;
+      }
+
+      if (Number(item.platform) === 23) {
+        this.$router.push({ path: '/OrderDetailzhichong', query: { id: item.id } });
+        return;
+      }
+
+      if (Number(item.platform) === 24) {
+        this.$router.push({ path: '/OrderDetailzhichong', query: { id: item.id } });
         return;
       }
 
@@ -789,7 +859,7 @@ export default {
       const targetId = item.id;
       console.log(targetGroupId)
       console.log(targetId)
-      
+
       this.$dialog.confirm({
         title: '确认收货',
         message: '确定要收货本订单吗？',
@@ -808,7 +878,17 @@ export default {
         })
       }).catch(() => { })
     },
+    handleActionwl(action, item, event) {
+      console.log(action)
+      console.log(item)
+      console.log(event)
+      // return false
+      if (action === 'viewLogistics') {
+        this.$router.push({ path: '/shipInfo', query: { id: item.ids, address: item.delivery } })
+      }
+    },
     handleAction(action, item, event) {
+
       if (event && event.stopPropagation) event.stopPropagation()
 
       const isGroup = item.isGroup;

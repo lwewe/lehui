@@ -6,7 +6,7 @@
     </div>
     <div class="shop-info">
       <div class="shop-title"> {{ listItem.title }}</div>
-      <span v-if="listItem.platform" style=" 
+      <span  v-if="![23, 24].includes(listItem.platform)" style=" 
        background-color: #DD0A09;color: #ffffff;border-radius: 2px;font-size: 10px;font-weight: 400;
        line-height: 14px;padding: 1px 2px; "> {{ getPlatformName(listItem.platform, listItem.jd_type) }}</span>
 
@@ -95,6 +95,23 @@ export default {
         })
         return
       }
+
+
+ if (platform === 23) {
+        
+      this.$router.push({path: "/couponsDetailfilm", query: {id: '' + item.id}})
+     
+        return
+      }
+
+       if (platform === 24) {
+         
+      this.$router.push({path: "/couponsDetailfilms", query: {id: '' + item.id}})
+     
+        return
+      }
+
+
 
       // 京东/天猫/京造
       if (item) {

@@ -26,7 +26,8 @@
       <div class="sTitle">规格</div>
       <div class="specificationsList">
         <div v-for="(item, index) in specificationsList" :key="item.id" class="card" :name="item.sku"
-          :style="{ backgroundColor: (selectId == item.id ? '#FEDC01' : '') }" @click="changeSpecifications(item, item.id)">
+          :style="{ backgroundColor: (selectId == item.id ? '#FEDC01' : '') }"
+          @click="changeSpecifications(item, item.id)">
           {{ item.gueige }}
         </div>
       </div>
@@ -59,7 +60,7 @@
   </div>
 </template>
 <script>
-import VConsole from 'vconsole';
+// import VConsole from 'vconsole';
 import Payment from "@/components/Payment.vue";
 import {
   kaquanCardlist,
@@ -309,10 +310,10 @@ export default {
     }
 
 
-    this.vConsole = new VConsole()
+    //  this.vConsole = new VConsole()
   }, beforeDestroy() {
     // 【新增】离开页面销毁，避免多个页面叠加
-    if (this.vConsole) this.vConsole.destroy()
+    // if (this.vConsole) this.vConsole.destroy()
   }
 }
 </script>

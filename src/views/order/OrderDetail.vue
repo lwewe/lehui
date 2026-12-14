@@ -47,12 +47,14 @@
             </div>
             <div class="number">×{{ item.quantity || detail.quantity }}</div>
           </div>
+          <div style="font-size: 12px;text-align: right;" @click="goLogistics(item.id, detail.id, detail.delivery)">查看物流
+          </div>
         </div>
       </div>
     </div>
 
     <!-- 快递信息（仅普通订单展示，支持多包裹） -->
-    <div class="addressBox addressBox2" v-if="thimg != 1 && expressList.length > 0">
+    <!-- <div class="addressBox addressBox2" v-if="thimg != 1 && expressList.length > 0">
       <div class="itemTitle" style="display: flex;align-items: center;justify-content: space-between;">
         <span>快递信息</span>
          
@@ -66,7 +68,7 @@
           </div>
         </div>
       </div>
-    </div>
+    </div> -->
 
     <!-- 订单信息（通用） -->
     <div class="addressBox addressBox2">
@@ -225,19 +227,23 @@ export default {
     }
   },
   methods: {
-    goLogistics(orderId, delivery) {
-  if (!orderId) {
-    this.$toast('暂无物流信息')
-    return
-  }
-  this.$router.push({
-    path: '/shipInfo',
-    query: {
-      id: orderId,
-      address: JSON.stringify(delivery || {})   // 只要 JSON.stringify，不要 encodeURIComponent
-    }
-  })
-},
+    goLogistics(tex, orderId, delivery) {
+      console.log(tex)
+      console.log(orderId)
+      console.log(delivery)
+
+      if (!tex) {
+        this.$toast('暂无物流信息')
+        return
+      }
+      this.$router.push({
+        path: '/shipInfo',
+        query: {
+          id: tex,
+          address: JSON.stringify(delivery || {})   // 只要 JSON.stringify，不要 encodeURIComponent
+        }
+      })
+    },
 
     getPayName(id) {
       const map = {
@@ -491,7 +497,7 @@ export default {
 }
 
 .shopInfo .can {
-  margin-top: 13px;
+  margin-top: 2px;
   font-size: 13px;
   color: #979797;
 }
@@ -501,7 +507,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 15px;
+  margin-top: 4px;
 }
 
 .shopInfo .price {

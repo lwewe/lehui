@@ -208,6 +208,7 @@ export default {
       activeTopId: 0,         // 当前大分类 id（0=全部）
       activeSubId: 0,         // 当前小分类 id（0=全部）
       shop_cate_id: '',
+      pids: '',
       // ✅ 全部分类面板
       showCategoryPanel: false,
       categoryPanelType: 'top',   // 'top'=展示一级分类 / 'sub'=展示当前一级下的二级分类
@@ -558,7 +559,7 @@ export default {
       this.activeTopId = id;
       this.activeSubId = 0; // 小分类全部高亮
       this.shop_cate_id = id === 0 ? '' : id;
-
+      this.pids = '';
       // 🚨 更新小分类 UI
       this.updateSubCategories();
 
@@ -575,6 +576,7 @@ export default {
       this.activeSubId = id
       // 小分类切换后按小分类 id 请求
       this.shop_cate_id = id === 0 ? this.activeTopId : id
+      this.pids = id === 0 ? '' : id;
       this.fetchData(true)
       this.fetchBrandList()
     },
@@ -617,7 +619,7 @@ export default {
         // ✅ 卡券接口：独立参数体系，不传 shop_cate_id / sort / order
         apiMethod = isWenyu ? kaquanWenyu : kaquanShfw;
         params = {
-          pid: this.brandId !== '' && this.brandId != null ? String(this.brandId) : '',
+          pid: this.pids || '',
           type: this.synthesisId,                       // 1-5 与文档正好一一对应
           keyword: hasKeyword ? this.searchValue.trim() : '',
           minprice: this.bottomPrice || '',             // 文档必填，空也要传
@@ -659,7 +661,7 @@ export default {
         this.isFetching = false;
 
         if (res.code == 200) {
-         const data = res.data || {};
+          const data = res.data || {};
           let list = data.data || [];          // const 改成 let
           this.total = data.total || 0;
 
@@ -809,6 +811,10 @@ export default {
 
     const shopCateId = this.$route.query.shop_cate_id || '';
     this.shop_cate_id = shopCateId ? Number(shopCateId) : '';
+
+    this.pids = this.$route.query.pid || '';
+
+
     console.log('productList 读到 shop_cate_id =', shopCateId, '类型 =', typeof shopCateId)
     console.log('this.shop_cate_id =', this.shop_cate_id)
     // platform
@@ -842,6 +848,9 @@ export default {
         const kw = newQuery.keyword || '';
         const raw = newQuery.shop_cate_id || '';
         const newId = raw ? Number(raw) : '';
+        const newPid = newQuery.pid || '';
+
+
 
         const platform = newQuery.platform;
         const newPlatform = (platform !== undefined && platform !== '') ? Number(platform) : 0;
@@ -859,7 +868,9 @@ export default {
           newId === this.shop_cate_id && !kw &&
           newPlatform === this.platform && newJdType === this.jd_type &&
           newBrandId === this.brandId &&
-          newMinPrice === this.bottomPrice && newMaxPrice === this.highestPrice
+          newMinPrice === this.bottomPrice && newMaxPrice === this.highestPrice &&
+          newPid === this.pids // ✅ 新增这一行
+
         ) return;
 
         this.searchValue = kw;
@@ -869,7 +880,7 @@ export default {
         this.bottomPrice = newMinPrice;
         this.highestPrice = newMaxPrice;
         this.shop_cate_id = newId;
-
+        this.pids = newPid;
         if (kw && !newId) {
           this.activeTopId = 0;
           this.activeSubId = 0;

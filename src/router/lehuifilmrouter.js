@@ -33,6 +33,7 @@ import NetMemberfilm from '@/views/film/member/NetMember.vue';
 import MemberClassfilm from "@/views/film/member/MemberClass.vue";
 import MemberIndexfilm from "@/views/film/member/MemberIndex.vue"
 import CouponsDetailfilm from "@/views/film/member/CouponsDetail.vue";
+import CouponsDetailfilms from "@/views/film/member/CouponsDetails.vue";
 
 
 
@@ -56,6 +57,7 @@ const filmRoutes = [
     { path: '/memberindexfilm', component: MemberIndexfilm, meta: { title: '会员', } },
 
     { path: '/couponsDetailfilm', component: CouponsDetailfilm, meta: { title: '详情' } },
+    { path: '/couponsDetailfilms', component: CouponsDetailfilms, meta: { title: '详情' } },
     {
         path: '/memberClassfilm',
         component: MemberClassfilm,

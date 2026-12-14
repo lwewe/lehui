@@ -195,8 +195,20 @@ export default {
 
     // 点击二级子分类
     toMore2(id, id2, index1, index2) {
-
+//  alert(id)
+//  alert(id2) 
+//  return
+ 
+if(id ===  5 ){
+  this.navigateToProductList({ shop_cate_id:5, pid:id2 });
+  return
+}
+if(id ===  18){
+  this.navigateToProductList({ shop_cate_id:18, pid:id2 });
+  return
+}
       this.navigateToProductList({ shop_cate_id: Number(id2) });
+      
     },
 
     navigateToProductList(query) {
@@ -279,7 +291,7 @@ export default {
           title: item.name || '',
           children: (item.children || []).map(child => ({
             id: child.id,
-            title: child.name || '',
+            title: child.name ||  child.title || '',
             img: child.tbimg || child.img || 'https://image.bjyxfl.com/upload/product/default-food.png'
           }))
         }))
@@ -413,8 +425,8 @@ export default {
   }
 
   .imgBox {
-    width: 60px;
-    height: 60px;
+    width: 46px;
+    height: 46px;
     margin: auto;
     overflow: hidden;
     display: flex;

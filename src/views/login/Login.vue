@@ -109,7 +109,7 @@ export default {
           localStorage.setItem('token', token);
           localStorage.setItem('userphone', res.data.register.phone);
 
-alert(res.data.register.phone)
+ 
           localStorage.setItem('uid', uid);
           
           // 4. 清除 keep-alive 缓存（确保进入首页时重新加载）

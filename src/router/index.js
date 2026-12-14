@@ -15,8 +15,9 @@ import OrderInfo from "@/views/order/OrderInfo.vue";
 import OrderDetail from "@/views/order/OrderDetail.vue";
 import OrderDetailzfm from "@/views/order/OrderDetailzfm.vue";
 import OrderDetailzfmsc from "@/views/order/OrderDetailzfmsc.vue";
+import OrderDetailzhichong from "@/views/order/OrderDetailzhichong.vue";
 
-
+ 
 
 import OrderDetaildy from "@/views/order/OrderDetailfilmyc.vue";
 import OrderDetailhb from "@/views/order/OrderDetailhb.vue";
@@ -84,6 +85,8 @@ import JingzaoCategory from "@/views/shoplh/JingzaoCategory.vue";
 import JingzaoSuperValue from "@/views/shoplh/JingzaoSuperValue.vue";
 import JingzaoSuperValuenew from "@/views/shoplh/JingzaoSuperValuenew.vue";
 import Morediancan from "@/views/shoplh/Morediancan.vue";
+import DirectChargenew from "@/views/shoplh/DirectChargenew.vue";
+
 import ServiceNew from "@/views/shoplh/ServiceNew.vue";
 import StoreNew from "@/views/shoplh/StoreNew.vue";
 import StoreNewhm from "@/views/shoplh/StoreNewHm.vue";
@@ -233,6 +236,13 @@ const routes = [
     {
         path: '/OrderDetailzfmsc',
         component: OrderDetailzfmsc,
+        meta: {
+            title: '订单详情'
+        }
+    },
+{
+        path: '/OrderDetailzhichong',
+        component: OrderDetailzhichong,
         meta: {
             title: '订单详情'
         }
@@ -593,6 +603,15 @@ const routes = [
             keepAlive: true
         }
     },
+{
+        path: '/DirectChargenew',
+        component: DirectChargenew,
+        meta: {
+            title: '直充',
+            keepAlive: true
+        }
+    },
+    
     {
         path: '/ServiceNew',
         component: ServiceNew,
