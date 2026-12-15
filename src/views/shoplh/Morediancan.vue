@@ -1,14 +1,14 @@
 <template>
   <div class="bg">
     <!-- 顶部 Tab 切换 -->
-    <!-- <div class="tab-bar">
+    <div class="tab-bar">
       <div class="tab-item" :class="{ active: currentTab === 0 }" @click="currentTab = 0">
         在线点餐
       </div>
       <div class="tab-item" :class="{ active: currentTab === 1 }" @click="currentTab = 1">
         饮品直冲
       </div>
-    </div> -->
+    </div>
 
     <!-- 内容区域 -->
     <div class="content-bg">
@@ -37,20 +37,17 @@
       <!-- ==================== 2. 饮品直冲 Tab ==================== -->
       <div v-if="currentTab === 1">
         <!-- 顶部 Banner -->
-        <div class="banner" v-if="zhichongBanner">
-          <img :src="zhichongBanner" class="topImg" alt="banner" @click="handleBannerClick">
-        </div>
 
-        <!-- 双列图片列表 -->
-        <div class="img-grid-list">
+
+        <!-- <div class="img-grid-list">
           <div class="grid-item" v-for="(item, index) in brandList" :key="item.id || index"
             @click="handleItemClick(item)">
             <img :src="item.img" alt="饮品直冲卡片" class="card-img">
           </div>
         </div>
-
-        <!-- 空状态 -->
-        <div v-if="!zhichongLoading && brandList.length === 0" class="empty-tip">
+ v-if="!zhichongLoading && brandList.length === 0"
+         -->
+        <div class="empty-tip">
           暂无数据
         </div>
       </div>
@@ -60,7 +57,7 @@
 </template>
 
 <script>
- import { food, diancanIndex } from "@/api/lhjdtm";
+import { food, diancanIndex } from "@/api/lhjdtm";
 import { getDiancanBrand } from "@/api/diancan";
 
 export default {
@@ -79,7 +76,17 @@ export default {
       isGettingLocation: false // 防重复点击
     }
   },
+  watch: {
+    '$route.query.tab1': {
+      immediate: true,
+      handler() {
+        // 有 tab1 参数 → 饮品直冲；没有 → 在线点餐
+        this.currentTab = 'tab1' in this.$route.query ? 1 : 0;
+      }
+    }
+  },
   mounted() {
+
     this.getDiancanData();
     this.getFoodData();
   },

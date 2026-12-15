@@ -23,7 +23,7 @@
 
         <div class="express-list" v-if="expressList.length">
           <div class="express-item" v-for="(exp, idx) in expressList" :key="idx"
-            :class="{ active: activeExpressNo  === exp.express_no }">
+            :class="{ active: activeExpressNo === exp.express_no }">
             <div class="express-item-left">
               <span class="express-item-company">{{ exp.express_company || '快递' }}</span>
               <span class="express-item-no" @click="copyLogisticsNo(exp.express_no)">{{ exp.express_no }}</span>
@@ -63,7 +63,10 @@
             </div>
 
             <div class="timeline-content">
-              <div class="content-text">{{ item.context }}</div>
+              <div class="content-text">
+  {{ item.context }}
+  <span v-if="item.expressNo" class="express-no-tag">{{ item.expressNo }}</span>
+</div>
               <div class="content-time">{{ item.time }}</div>
             </div>
           </div>
@@ -98,23 +101,54 @@ export default {
   },
   computed: {
     activeExpressNo() {
-    return this.currentExpressNo || (this.expressList[0] && this.expressList[0].express_no) || '';
-  },
-    // 单包裹显示全部；多包裹按选中包裹过滤（默认第一个）
+      return this.currentExpressNo || (this.expressList[0] && this.expressList[0].express_no) || '';
+    },
     logisticsList() {
       const multi = this.expressList.length > 1;
       const target = this.currentExpressNo || (this.expressList[0] && this.expressList[0].express_no);
       let traces = this.allTraces;
+
       if (multi && target) {
         const pkgIndex = this.expressList.findIndex(e => e.express_no === target) + 1;
         traces = this.allTraces.filter(t =>
           t.express_no === target || Number(t.package_index) === pkgIndex
         );
       }
-      return traces.map(item => ({
-        context: item.content || item.context || item.status || "",
-        time: this.formatTime(item.time || item.datetime || item.add_time)
-      }));
+
+      // 1. 先格式化时间
+      const list = traces.map(item => {
+        let pkgIndex = Number(item.package_index);
+        if (!pkgIndex && item.express_no) {
+          pkgIndex = this.expressList.findIndex(e => e.express_no === item.express_no) + 1;
+        }
+        if (!pkgIndex) pkgIndex = 1;
+        const pkg = this.expressList[pkgIndex - 1] || {};
+        const no = item.express_no || pkg.express_no || "";
+        return {
+          context: item.content || item.context || item.status || "",
+          time: this.formatTime(item.time || item.datetime || item.add_time),
+          rawTime: item.time || item.datetime || item.add_time || "",
+          pkgIndex,
+          no
+        };
+      });
+
+      // 2. 每个包裹找时间最新的一条（rawTime 最大）拼单号
+      const latestIdx = {};
+      list.forEach((it, i) => {
+        const cur = latestIdx[it.pkgIndex];
+        if (cur === undefined || String(it.rawTime) < String(list[cur].rawTime)) {
+          latestIdx[it.pkgIndex] = i;
+        }
+      });
+
+      // 3. 拼单号
+       // 3. 单号单独存，不拼进 content
+list.forEach((it, i) => {
+  it.expressNo = (it.no && latestIdx[it.pkgIndex] === i) ? it.no : "";
+});
+
+return list.map(({ context, time, expressNo }) => ({ context, time, expressNo }));
     }
   },
   mounted() {
@@ -292,7 +326,7 @@ export default {
         border-top: none;
       }
 
-     
+
 
       .express-item-left {
         display: flex;
@@ -326,13 +360,13 @@ export default {
       }
 
 
-       &.active {
-       .view-logistics-btn {
-        color: #DC4F4E;
-        
-        border: 1px solid #DC4F4E;
-       
-      }
+      &.active {
+        .view-logistics-btn {
+          color: #DC4F4E;
+
+          border: 1px solid #DC4F4E;
+
+        }
 
       }
     }
@@ -464,6 +498,19 @@ export default {
     p {
       margin: 10px 0 0;
     }
+  }
+}
+
+
+.content-text {
+  font-size: 14px;
+  color: #333;
+  line-height: 1.5;
+
+  .express-no-tag {
+    color: #DC4F4E;
+    font-weight: bold;
+    margin-left: 4px;
   }
 }
 </style>
