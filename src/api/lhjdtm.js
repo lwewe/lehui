@@ -526,3 +526,69 @@ export function dingdanDetailsc(data) {
 }
 
  
+
+
+
+
+// 品牌列表
+export function zcbrandList(data) {
+    return setaxios.post("/zhichong/brand", {
+        token: localStorage.getItem("token"),
+        ...data
+    });
+}
+
+// 直充详细页
+export function zczhichongShow(data) {
+    return setaxios.post("/zhichong/show", {
+        token: localStorage.getItem("token"),
+        ...data
+    });
+}
+
+// 福利卡列表
+export function zccardList(data) {
+    return setaxios.post("/zhichong/cardlist", {
+        token: localStorage.getItem("token"),
+        ...data
+    });
+}
+
+// 立即支付-计算卡是否够支付
+export function zcpayDate(data) {
+    return setaxios.post("/zhichong/pay_date", {
+        token: localStorage.getItem("token"),
+        ...data
+    });
+}
+
+// 福利卡支付
+export function zcflkPay(data) {
+    return setaxios.post("/zhichong/flkpay", {
+        token: localStorage.getItem("token"),
+        ...data
+    });
+}
+
+// 微信支付
+export function zcwxPay(data) {
+    return setaxios.post("/zhichong/wxpay", {
+        token: localStorage.getItem("token"),
+        ...data
+    });
+}
+
+// 支付完成后检测
+export function zcpaySuccess(data) {
+    return setaxios.post("/zhichong/pay_success", {
+        token: localStorage.getItem("token"),
+        ...data
+    });
+}
+// 直充订单详情
+export function zczhichongOrder(data) {
+  return setaxios.post("/zhichong/order", {
+    token: localStorage.getItem("token"),
+    ...data
+  });
+}

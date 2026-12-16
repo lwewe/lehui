@@ -16,6 +16,7 @@ import OrderDetail from "@/views/order/OrderDetail.vue";
 import OrderDetailzfm from "@/views/order/OrderDetailzfm.vue";
 import OrderDetailzfmsc from "@/views/order/OrderDetailzfmsc.vue";
 import OrderDetailzhichong from "@/views/order/OrderDetailzhichong.vue";
+import OrderDetailzhichong1 from "@/views/order/OrderDetailzhichong1.vue";
 
  
 
@@ -248,7 +249,13 @@ const routes = [
         }
     },
 
-
+{
+        path: '/OrderDetailzhichong1',
+        component: OrderDetailzhichong1,
+        meta: {
+            title: '订单详情'
+        }
+    },
     {
         path: '/orderDetaildy',
         component: OrderDetaildy,

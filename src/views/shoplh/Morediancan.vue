@@ -35,19 +35,26 @@
       </div>
 
       <!-- ==================== 2. 饮品直冲 Tab ==================== -->
+
       <div v-if="currentTab === 1">
         <!-- 顶部 Banner -->
+        <div class="banner" v-if="zhichongBanner">
+          <img :src="zhichongBanner" class="topImg" alt="banner">
+        </div>
 
-
-        <!-- <div class="img-grid-list">
+        <div class="img-grid-list" v-if="brandList.length > 0">
           <div class="grid-item" v-for="(item, index) in brandList" :key="item.id || index"
-            @click="handleItemClick(item)">
+            @click="handleBrandClick(item)">
             <img :src="item.img" alt="饮品直冲卡片" class="card-img">
           </div>
         </div>
- v-if="!zhichongLoading && brandList.length === 0"
-         -->
-        <div class="empty-tip">
+
+        <div v-if="!zhichongLoading && brandList.length === 0" class="empty-tip">
+          暂无数据
+        </div>
+
+        <!-- 空状态 -->
+        <div v-if="!zhichongLoading && brandList.length === 0" class="empty-tip">
           暂无数据
         </div>
       </div>
@@ -57,7 +64,7 @@
 </template>
 
 <script>
-import { food, diancanIndex } from "@/api/lhjdtm";
+import { food, diancanIndex, zcbrandList } from "@/api/lhjdtm";
 import { getDiancanBrand } from "@/api/diancan";
 
 export default {
@@ -91,6 +98,12 @@ export default {
     this.getFoodData();
   },
   methods: {
+    handleBrandClick(item) {
+      this.$router.push({
+        path: '/DirectChargenew', // 按实际路由调整
+        query: { ppid: item.id }
+      });
+    },
     mapList(list) {
       if (!Array.isArray(list)) return [];
       return list
@@ -134,27 +147,23 @@ export default {
     async getFoodData() {
       this.zhichongLoading = true;
       try {
-        const res = await food({});
+        const res = await zcbrandList({   page: 1, limit:999});
         if (res.code === 200 && res.data) {
-          const data = res.data;
-          if (data.banner && data.banner.img) {
-            this.zhichongBanner = data.banner.img;
-          }
-          if (Array.isArray(data.zhichong)) {
-            this.brandList = this.mapList(data.zhichong);
-          }
-          if (
-            Array.isArray(data.diancan) &&
-            data.diancan.length > 0 &&
-            this.foodList.length === 0
-          ) {
-            this.foodList = this.mapList(data.diancan);
-          }
+          const list = Array.isArray(res.data.data) ? res.data.data : [];
+          this.brandList = list.map(item => ({
+            id: item.id,
+            title: item.title,
+            img: item.img
+          }));
+          // 需要分页时可保存总数
+          // this.brandTotal = res.data.total;
+          // this.brandPage = res.data.current_page;
+          // this.brandLastPage = res.data.last_page;
         } else {
           this.$toast && this.$toast(res.msg || '获取饮品直冲失败');
         }
       } catch (err) {
-        console.error('获取美食频道数据失败:', err);
+        console.error('获取饮品直冲数据失败:', err);
         this.$toast && this.$toast('网络异常，请稍后重试');
       } finally {
         this.zhichongLoading = false;

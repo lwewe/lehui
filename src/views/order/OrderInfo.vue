@@ -40,7 +40,7 @@
           <div class="card-body">
 
             <!-- A. 合并订单的渲染方式（天猫、京东、供应商混合平铺） -->
-            <!-- A. 合并订单的渲染方式（天猫、京东、供应商混合平铺） -->
+
             <template v-if="item.isGroup">
               <div class="group-block" v-for="(sub, sIndex) in item.groupList" :key="sIndex">
                 <div class="product-item" v-for="(goods, gIndex) in getSubItems(sub)" :key="gIndex"
@@ -66,11 +66,12 @@
                     <div class="express-action">
 
 
-                      <span v-if="goods.express_no" @click.stop="goLogistics(goods.order_id, goods.delivery)"
-                        class="logistics-btn">查看物流</span>
+                      <span v-if="goods.express_no" @click.stop="goLogistics(goods.ids, goods.delivery)"
+                        class="logistics-btn">查看物流-</span>
+
 
                       <div class="status" :class="getStatusClass(sub.status)">
-                        {{ sub.status_name }}
+                        {{ goods.statuss || sub.status_name }}
                       </div>
 
                     </div>
@@ -133,10 +134,11 @@
 
                     <div class="fs12  txtrg " style="display: flex;justify-content: space-between; padding-top: 4px;">
 
-                      <span v-if="goods.express_no && !item.isGroup && ![15, 16, 17, 18, 21, 23, 24].includes(Number(item.platform))"
+                      <span
+                        v-if="goods.express_no && !item.isGroup && ![15, 16, 17, 18, 21, 23, 24].includes(Number(item.platform))"
                         style=" font-size: 12px; color: #000;  "
                         @click.stop="handleActionwl('viewLogistics', goods, $event)">*查看物流*</span>
-                      <span class="cl8">{{ item.status_name }}</span>
+                      <span class="cl8">{{ goods.statuss || item.status_name }}</span>
                       <!-- <button v-if="!item.isGroup && ![15, 16, 17, 18, 21, 23, 24].includes(Number(item.platform))"
                     class="btn" @click.stop="handleAction('viewLogistics', item, $event)">-</button> -->
 
@@ -401,7 +403,7 @@ export default {
       const map = {
         1: '京东', 2: '天猫', 3: '京东京造', 4: '盒马', 5: '鲜花',
         12: '途虎', 15: '展付码', 16: '在线商城', 17: '电影',
-        18: '演出', 19: '蛋糕', 20: '电子券', 21: '点餐', 22: '烘焙', 23: '商城', 24: '商城'
+        18: '演出', 19: '蛋糕', 20: '电子券', 21: '点餐', 22: '随心兑', 23: '会员', 24: '直充'
       };
       if (map[p]) return map[p];
       return this.getPlatformName(platform, jdType);
@@ -610,8 +612,35 @@ export default {
           status_name: item.orderstatus_name || item.status_name || '支付成功'
         };
       }
+
+      // 直充（platform 24 / biz zc）—— 必须在会员/商城分支之前
+      if (platform === 24 || biz === 'zc') {
+        const zc = item.zhichong || {};
+        const brand = item.brand || {};
+        const qty = Number(item.number || 1);
+        const price = Number(item.price ?? item.total_fee ?? 0);
+        return {
+          ...item,
+          product_img: brand.img || '',
+          product_title: zc.name || zc.title || item.platform_name || '直充订单',
+          sell_price: price,
+          total_price: Number(item.total_fee ?? price * qty),
+          pay_amount: Number(item.total_fee ?? price * qty),
+          quantity: qty,
+          items: [{
+            img: brand.img || '',
+            title: zc.name || zc.title || '直充订单',
+            spec_name: [brand.title, zc.title].filter(Boolean).join(' | '),
+            sell_price: price,
+            quantity: qty
+          }],
+          status: item.ord_bs,
+          status_name: item.state_name || item.status_name || '直充',
+          add_time_text: item.add_time_text || ''
+        };
+      }
       // 会员 / 商城（platform 23 / 24）
-      if (platform === 23 || platform === 24 || biz === 'kqhy' || biz === 'sc') {
+      if (platform === 23 || biz === 'kqhy' || biz === 'sc') {
         const kq = item.kaquan || {};
         const goods = item.goods || item.items || [];
         const first = goods[0] || {};
@@ -658,6 +687,8 @@ export default {
           add_time_text: item.add_time_text || ''
         };
       }
+
+
       // 其他非 jdtm 订单（展付码、线上商城等）
       if (biz !== 'jdtm') {
         return {
@@ -693,7 +724,8 @@ export default {
           express_no: goods.express_no || order.express_no || '',
           delivery: goods.delivery || order.delivery || null,
           express_list: goods.express_list,
-          ids: goods.id
+          ids: goods.id,
+          statuss: goods.status_name
 
         }));
       }
@@ -776,7 +808,7 @@ export default {
       }
 
       if (Number(item.platform) === 24) {
-        this.$router.push({ path: '/OrderDetailzhichong', query: { id: item.id } });
+        this.$router.push({ path: '/OrderDetailzhichong1', query: { id: item.id } });
         return;
       }
 

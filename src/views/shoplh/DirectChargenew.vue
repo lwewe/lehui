@@ -16,7 +16,7 @@
         <div class="weeklyPass" :class="{ weeklyPass1: selectId == item.id }" v-if="brandShow.id == 12"
           v-for="(item, index) in list" :key="item.id" @click="changeSelectId(item)">
           <img :src="item.img" alt="" style="width: 100%;height: 100%;border-radius: 10px;">
-           
+
         </div>
 
         <!--  -->
@@ -88,17 +88,18 @@
   </div>
 </template>
 <script>
- 
-import BuyFreeca from "@/components/BuyFreeca.vue";
-import { cartDetailed } from "@/api/lehuifilm";
-import { getLogo } from "@/api/lehuifilm";
- 
+
+import BuyFreeca from "./BuyFreecadirect.vue";
+import { zczhichongShow } from "@/api/lhjdtm";
+
+
 export default {
   components: {
     BuyFreeca
   },
   data() {
     return {
+      ppid: 1,
       show: false,
       id: 0,
       detail: {},
@@ -114,7 +115,7 @@ export default {
       full: "",
       cake: "",
       isBuy: "",
-      title: ""
+      title: "", cachedPpid: null
     }
   },
   mounted() {
@@ -131,10 +132,9 @@ export default {
       this.value = e
     },
     changeSelectId(item) {
-      this.getDetailed('', item.id)
-      this.full = sessionStorage.getItem("full")
-      this.selectId = item.id
-      this.fullprice = ((Number(this.detail.price)) * Number(this.value)).toFixed(2)
+      this.selectId = item.id;
+      this.id = item.id;
+      this.getDetailed('', item.id);
     },
     // 价格处理
     changePrice1(price) {
@@ -192,43 +192,76 @@ export default {
       //   this.list = res.data.list
       // })
     },
-    getLoginInfo() {
-      getLogo().then(res => {
-        // console.log(res);
-        if (res.code == 200) {
-          this.kefu = res.data.zxkf
+
+    getDetailed(ppid = '', id = '') {
+      // ✅ 核心守卫：两个参数都无效，不发请求
+      if (!ppid && !id) {
+        this.loadingflag = false;
+        console.warn('zhichong/show 缺少 ppid 和 id，已跳过请求');
+        return;
+      }
+
+      const params = {};
+      if (ppid) params.ppid = ppid;
+      if (id) params.id = id;
+
+      zczhichongShow(params).then(res => {
+        this.loadingflag = false;
+        if (res.code == 200 && res.data) {
+          this.brandShow = res.data.brand_show || {};
+          this.detail = res.data.show || {};
+          this.list = res.data.list || (res.data.show ? [res.data.show] : []);
+          this.selectId = this.detail.id;
+          this.fullprice = (Number(this.detail.price || 0) * Number(this.value)).toFixed(2);
+        } else {
+          this.$toast && this.$toast(res.msg || '获取详情失败');
         }
-      })
-    },
-    getDetailed(ppid, id = '') {
-      cartDetailed({
-        ppid,
-        id
-      }).then(res => {
-        this.loadingflag = false
-        if (res.code == 200) {
-          this.detail = res.data.show
-          this.title = res.data.show.title
-          this.brandShow = res.data.brand_show
-          this.isBuy = res.data.buy
-          if (this.full == 1) {
-            this.detail.fw_price = res.data.show.fw_price1
-          } else if (this.cake) {
-            this.detail.fw_price = res.data.show.fw_price
-          } else if (!this.cake) {
-            this.detail.fw_price = 0
-          }
-          this.list = res.data.list
-          this.selectId = this.detail.id
-          this.fullprice = ((Number(this.detail.price)) * Number(this.value)).toFixed(2)
+      }).catch(err => {
+        this.loadingflag = false;
+        console.error('获取直充详情失败:', err);
+        this.$toast && this.$toast('网络异常，请稍后重试');
+      });
+    }
+  },
+  activated() {
+    if (!this.ppid && this.cachedPpid) {
+      this.ppid = this.cachedPpid;
+      this.getDetailed(this.cachedPpid);
+    }
+  },
+  watch: {
+    '$route.query': {
+
+      handler(query) {
+        const ppid = query.ppid || 0;
+        const id = query.id || '';
+        this.ppid = ppid;
+        this.id = id;
+
+        // ✅ 无有效参数直接跳过，避免 400
+        if (!ppid && !id) {
+          this.loadingflag = false;
+          return;
         }
-      })
+
+        // 首次进入：只传 ppid；若 query 带 id 则传 id
+        if (id) {
+          this.getDetailed(ppid, id);
+        } else {
+          this.getDetailed(ppid, '');
+        }
+      }
     }
   },
   created() {
-    this.full = sessionStorage.getItem("full")
-    this.cake = sessionStorage.getItem("cake")
-    this.getDetailed(this.$route.query.id)
+
+
+
+
+    const ppid = this.$route.query.ppid || 0;
+    this.ppid = ppid;
+    this.cachedPpid = ppid;   // ✅ 缓存
+    this.getDetailed(ppid);
   }
 }
 </script>
