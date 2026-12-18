@@ -164,6 +164,41 @@
             </div>
           </div>
 
+
+          <div class="listItem" v-if="allBrands.length > 0 && shop_cate_id === 5">
+            <div class="titleItem">品牌</div>
+            <div style="display: flex;width: 100%;    flex-wrap: wrap;">
+              <div class="brandGroup" v-for="items in allBrands" :key="items.id">
+                <div class="brandBox" style="display: block; margin-right: 10px;">
+                  <div class="sortText" :class="{ sortText1: pids == items.id }" @click="changeBrand1(items.id)">
+                    {{ items.title }}
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+
+          </div>
+
+ <div class="listItem" v-if="allBrands1.length > 0 && shop_cate_id === 18">
+            <div class="titleItem">品牌</div>
+            <div style="display: flex;width: 100%;    flex-wrap: wrap;">
+              <div class="brandGroup" v-for="items in allBrands1" :key="items.id">
+                <div class="brandBox" style="display: block; margin-right: 10px;">
+                  <div class="sortText" :class="{ sortText1: pids == items.id }" @click="changeBrand1(items.id)">
+                    {{ items.title }}
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+
+          </div>
+
+
+
           <!-- 按钮 -->
           <div class="footer">
             <div class="resetting" @click="resetting">重置</div>
@@ -193,7 +228,7 @@
 import axios from 'axios';
 import NewShopList from "@/components/NewShopList.vue";
 import { searchProduct, productList, categoryList, ProductBrandList } from "@/api/lhjdtm";
-import { kaquanWenyu, kaquanShfw } from "@/api/lehuifilm";
+import { kaquanWenyu, kaquanShfw, kaquanBrand } from "@/api/lehuifilm";
 
 export default {
   name: "ProductList",
@@ -247,6 +282,8 @@ export default {
       timer: null,
       total: 0,
       brandKeyword: '',
+      allBrands: '',
+      allBrands1: '',
       activeLetter: '',        // ✅ 补上：右侧字母索引当前高亮字母（之前漏定义）
     }
   },
@@ -279,8 +316,33 @@ export default {
 
   },
   methods: {
+    getClassify() {
+      kaquanBrand({ limit: 200 }).then(res => {
+        if (res.code == 200) {
+
+          this.allBrands = res.data.data || [];
+
+        }
+
+      }).catch(() => {
+
+      });
+    },
+    getClassify1() {
+      kaquanBrand({fid:5, limit: 200 }).then(res => {
+        if (res.code == 200) {
+
+          this.allBrands1 = res.data.data || [];
+
+        }
+
+      }).catch(() => {
+
+      });
+    },
     // ✅ 点右侧「全部」：展开/收起分类面板
     toggleCategoryPanel(type) {
+
       if (this.showCategoryPanel && this.categoryPanelType === type) {
         this.showCategoryPanel = false;
       } else {
@@ -338,8 +400,8 @@ export default {
     // ✅ 获取品牌列表，按 A/B/C/D 分组
     async fetchBrandList() {
       try {
-        // const res = await ProductBrandList({shop_cate_id:this.shop_cate_id});
-        const params = { shop_cate_id: this.shop_cate_id };
+
+        const params = { platform: 0, shop_cate_id: this.shop_cate_id };
         if (this.platform !== 0) params.platform = this.platform;
         if (this.platform === 1 && this.jd_type !== '' && this.jd_type != null) {
           params.jd_type = this.jd_type;
@@ -381,6 +443,10 @@ export default {
     // ✅ 点击品牌（再点一次取消选中）
     changeBrand(id) {
       this.brandId = (this.brandId == id) ? '' : id;
+    },
+    changeBrand1(id) {
+      this.pids = id;
+      //  this.brandId = (this.brandId == id) ? '' : id;
     },
 
 
@@ -552,6 +618,7 @@ export default {
 
     // 点击大分类
     changeTopCategory(id) {
+
       this.brandId = '';
       // 如果点的是同一个大分类且已经在“全部”，不重复请求
       if (this.activeTopId === id && this.activeSubId === 0) return;
@@ -572,6 +639,7 @@ export default {
 
     // 点击小分类
     changeSubCategory(id) {
+      this.brandId = ''
       if (this.activeSubId === id) return
       this.activeSubId = id
       // 小分类切换后按小分类 id 请求
@@ -905,6 +973,9 @@ export default {
     this.$nextTick(() => {
       this.scrollToActiveTop()
     })
+
+    this.getClassify()
+    this.getClassify1()
   },
   beforeDestroy() {
     // 清理定时器

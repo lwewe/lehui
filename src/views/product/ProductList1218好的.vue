@@ -14,16 +14,21 @@
 
     <!-- 大分类（横向滚动） -->
     <div class="top-category-bar" v-if="topCategories.length > 0">
-      <div class="category-scroll" ref="topCategoryScroll">
-        <div class="cat-item" :class="{ active: activeTopId === 0 && activeSubId === 0 }" @click="changeTopCategory(0)">
-          全部
+      <div class="category-bar-inner">
+        <div class="category-scroll" ref="topCategoryScroll">
+          <div class="cat-item" v-for="cat in topCategories" :key="cat.id" :class="{ active: activeTopId === cat.id }"
+            @click="changeTopCategory(cat.id)">
+            <img v-if="cat.img" class="cat-img" :src="cat.img" mode="aspectFit" alt="" />
+            <span class="cat-name">{{ cat.title }}</span>
+          </div>
         </div>
 
-        <div class="cat-item" v-for="cat in topCategories" :key="cat.id" :class="{ active: activeTopId === cat.id }"
-          @click="changeTopCategory(cat.id)">
-          <!-- ✅ 分类图标：接口返回 tbimg，没有就不显示 -->
-          <img v-if="cat.img" class="cat-img" :src="cat.img" mode="aspectFit" alt="" />
-          <span class="cat-name">{{ cat.title }}</span>
+        <!-- ✅ 固定在最右侧的「全部」：点一下展开/收起全部分类面板 -->
+        <div class="bar-all-btn top-all-btn" :class="{ active: activeTopId === 0 }" @click="toggleCategoryPanel('top')">
+
+          <span>全部</span>
+          <img src="../../assets/dw.png" style="width: 10px;" alt="">
+          <!-- <van-icon name="apps-o" size="20px" /> -->
         </div>
       </div>
     </div>
@@ -51,18 +56,49 @@
           </div>
         </div>
       </div>
-      <!-- ✅ 小分类（横向滚动） -->
+
+      <!-- 小分类（横向滚动） -->
       <div class="sub-category-bar" v-if="subCategories.length > 0">
-        <div class="sub-scroll">
-          <div class="sub-item" :class="{ active: activeSubId === 0 }" @click="changeSubCategory(0)">
-            全部
+        <div class="category-bar-inner">
+          <div class="sub-scroll">
+            <div class="sub-item" v-for="sub in subCategories" :key="sub.id" :class="{ active: activeSubId === sub.id }"
+              @click="changeSubCategory(sub.id)">
+              <img v-if="sub.img" class="sub-img" :src="sub.img" mode="aspectFit" alt="" />
+              <span class="sub-name">{{ sub.title }}</span>
+            </div>
           </div>
-          <div class="sub-item" v-for="sub in subCategories" :key="sub.id" :class="{ active: activeSubId === sub.id }"
-            @click="changeSubCategory(sub.id)">
-            <!-- ✅ 小分类图标 -->
-            <img v-if="sub.img" class="sub-img" :src="sub.img" mode="aspectFit" alt="" />
-            <span class="sub-name">{{ sub.title }}</span>
+
+          <!-- ✅ 固定在最右侧的「全部」：点一下展开/收起当前一级下的全部分类 -->
+          <div class="bar-all-btn sub-all-btn" :class="{ active: activeSubId === 0 }"
+            @click="toggleCategoryPanel('sub')">
+            <span>全部</span>
+            <!-- <van-icon name="apps-o" size="15px" /> -->
+
           </div>
+        </div>
+      </div>
+
+      <!-- ✅ 全部分类面板（点「全部」展开，点「收起」关闭） -->
+      <div class="all-category-panel" :class="{ subClss: categoryPanelType === 'sub' }" v-if="showCategoryPanel">
+        <div class="panel-grid">
+          <!-- 全部商品 -->
+          <div class="panel-item" @click="selectAllFromPanel">
+            <div class="panel-icon panel-all">全</div>
+            <div class="panel-name">全部</div>
+          </div>
+          <!-- 各分类 -->
+          <div class="panel-item" v-for="(item, index) in panelCategories" :key="item.id"
+            @click="selectPanelCategory(item)">
+            <div class="panel-icon">
+              <img v-if="item.img" :src="item.img" alt="" />
+              <span v-else>{{ (item.title || item.name || '').charAt(0) }}</span>
+            </div>
+            <div class="panel-name">{{ item.title || item.name }}</div>
+          </div>
+        </div>
+        <div class="panel-footer" @click="showCategoryPanel = false">
+          <span>收起</span>
+          <van-icon name="arrow-up" size="14px" />
         </div>
       </div>
 
@@ -98,20 +134,6 @@
           </div>
           <div class="title">全部筛选</div>
 
-          <!-- 价格筛选 -->
-          <!-- <div class="listItem">
-            <div class="titleItem">价格筛选</div>
-            <div class="priceBox">
-              <div class="inpBox">
-                <input class="inp" type="number" v-model="bottomPrice" placeholder="最低价">
-              </div>
-              <div>-</div>
-              <div class="inpBox">
-                <input class="inp" type="number" v-model="highestPrice" placeholder="最高价">
-              </div>
-            </div>
-          </div> -->
-
           <!-- 品牌筛选 -->
           <div class="listItem" v-if="brandGroups.length > 0">
             <div class="titleItem">品牌</div>
@@ -140,6 +162,23 @@
                   @click="scrollToLetter(letter)">{{ letter }}</div>
               </div>
             </div>
+          </div>
+
+
+          <div class="listItem" v-if="allBrands.length > 0 && shop_cate_id === 5">
+            <div class="titleItem">品牌</div>
+            <div style="display: flex;width: 100%;    flex-wrap: wrap;">
+              <div class="brandGroup" v-for="items in allBrands" :key="items.id">
+                <div class="brandBox" style="display: block; margin-right: 10px;">
+                  <div class="sortText" :class="{ sortText1: pids == items.id }" @click="changeBrand1(items.id)">
+                    {{ items.title }}
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+
           </div>
 
           <!-- 按钮 -->
@@ -171,6 +210,7 @@
 import axios from 'axios';
 import NewShopList from "@/components/NewShopList.vue";
 import { searchProduct, productList, categoryList, ProductBrandList } from "@/api/lhjdtm";
+import { kaquanWenyu, kaquanShfw, kaquanBrand } from "@/api/lehuifilm";
 
 export default {
   name: "ProductList",
@@ -185,6 +225,10 @@ export default {
       activeTopId: 0,         // 当前大分类 id（0=全部）
       activeSubId: 0,         // 当前小分类 id（0=全部）
       shop_cate_id: '',
+      pids: '',
+      // ✅ 全部分类面板
+      showCategoryPanel: false,
+      categoryPanelType: 'top',   // 'top'=展示一级分类 / 'sub'=展示当前一级下的二级分类
       searchValue: "",
       bottomPrice: "", brandId: '',
       highestPrice: "", brandGroups: [],
@@ -220,6 +264,7 @@ export default {
       timer: null,
       total: 0,
       brandKeyword: '',
+      allBrands: '',
       activeLetter: '',        // ✅ 补上：右侧字母索引当前高亮字母（之前漏定义）
     }
   },
@@ -230,6 +275,14 @@ export default {
     },
     priceActive() {
       return this.synthesisId === 4 || this.synthesisId === 5;
+    },
+    // ✅ 面板里要展示的分类：一级=全部一级；二级=当前一级下的二级
+    panelCategories() {
+      if (this.categoryPanelType === 'sub' && this.activeTopId !== 0) {
+        const top = this.categoryList.find(c => Number(c.id) === Number(this.activeTopId));
+        if (top && top.children && top.children.length) return top.children;
+      }
+      return this.topCategories;
     },
     filteredBrandGroups() {
       const kw = this.brandKeyword.trim().toLowerCase();
@@ -244,6 +297,68 @@ export default {
 
   },
   methods: {
+    getClassify() {
+      kaquanBrand({limit:200}).then(res => {
+        if (res.code == 200) {
+
+          this.allBrands = res.data.data || [];
+
+
+
+
+        }
+
+      }).catch(() => {
+
+      });
+    },
+    // ✅ 点右侧「全部」：展开/收起分类面板
+    toggleCategoryPanel(type) {
+
+      if (this.showCategoryPanel && this.categoryPanelType === type) {
+        this.showCategoryPanel = false;
+      } else {
+        this.categoryPanelType = type;
+        this.showCategoryPanel = true;
+      }
+    },
+
+    // ✅ 面板图标配色（循环使用，贴近截图彩色图标）
+    panelIconColor(index) {
+      const colors = [
+        '#4EC4C4', '#F59A5B', '#C49A6C', '#F368A6',
+        '#5FCB8D', '#37C4C4', '#F86B6B', '#38A9E8',
+        '#FFB74D', '#EF6C9C', '#5C6BC0', '#26A69A',
+        '#EC6E6E', '#29B6C6', '#66BB6A', '#42A5F5',
+        '#AB47BC', '#FFA726', '#8D6E63', '#78909C'
+      ];
+      return colors[index % colors.length];
+    },
+
+    // ✅ 面板里点「全部」：恢复全选并收起
+    selectAllFromPanel() {
+      this.showCategoryPanel = false;
+      if (this.categoryPanelType === 'sub') {
+        this.changeSubCategory(0);
+      } else {
+        this.changeTopCategory(0);
+      }
+    },
+
+    // ✅ 面板里点某个分类：选中它并收起
+    selectPanelCategory(item) {
+      this.showCategoryPanel = false;
+      if (this.categoryPanelType === 'sub') {
+        if (this.activeSubId === item.id) return;
+        this.activeSubId = item.id;
+        this.shop_cate_id = item.id;
+        this.fetchData(true);
+        this.fetchBrandList()
+      } else {
+        this.changeTopCategory(item.id);
+      }
+    },
+
     scrollToLetter(letter) {
       if (!this.availableLetters.includes(letter)) return;
       this.activeLetter = letter;
@@ -257,7 +372,13 @@ export default {
     // ✅ 获取品牌列表，按 A/B/C/D 分组
     async fetchBrandList() {
       try {
-        const res = await ProductBrandList({});
+        
+        const params = {platform:0, shop_cate_id: this.shop_cate_id };
+        if (this.platform !== 0) params.platform = this.platform;
+        if (this.platform === 1 && this.jd_type !== '' && this.jd_type != null) {
+          params.jd_type = this.jd_type;
+        }
+        const res = await ProductBrandList(params);
         if (res.code != 200) return;
         const data = res.data && res.data.data ? res.data.data : res.data;
 
@@ -295,6 +416,10 @@ export default {
     changeBrand(id) {
       this.brandId = (this.brandId == id) ? '' : id;
     },
+    changeBrand1(id) {
+      this.pids = id;
+      //  this.brandId = (this.brandId == id) ? '' : id;
+    },
 
 
     buildFilterParams() {
@@ -308,7 +433,9 @@ export default {
     },
     scrollToActiveTop(retry = 0) {
       this.$nextTick(() => {
-        const container = this.$refs.topCategoryScroll;   // 必须在回调里
+        const container = this.$refs.topCategoryScroll;
+        // 选「全部」时没有 active 分类项，直接结束，避免无谓重试
+        if (this.activeTopId === 0) return;
         if (!container) {
           if (retry < 20) {
             setTimeout(() => this.scrollToActiveTop(retry + 1), 30);
@@ -340,7 +467,8 @@ export default {
           page: 1,
           limit: 100,
           pid: 0,
-          with_children: 1
+          with_children: 1,
+          platform: this.platform
         });
 
         if (res.code === 200 || res.code === 0) {
@@ -462,28 +590,35 @@ export default {
 
     // 点击大分类
     changeTopCategory(id) {
+
+      this.brandId = '';
       // 如果点的是同一个大分类且已经在“全部”，不重复请求
       if (this.activeTopId === id && this.activeSubId === 0) return;
 
       this.activeTopId = id;
       this.activeSubId = 0; // 小分类全部高亮
       this.shop_cate_id = id === 0 ? '' : id;
-
+      this.pids = '';
       // 🚨 更新小分类 UI
       this.updateSubCategories();
 
       // 请求商品数据
       this.fetchData(true);
       this.scrollToActiveTop();
+      this.fetchBrandList()
+
     },
 
     // 点击小分类
     changeSubCategory(id) {
+      this.brandId = ''
       if (this.activeSubId === id) return
       this.activeSubId = id
       // 小分类切换后按小分类 id 请求
       this.shop_cate_id = id === 0 ? this.activeTopId : id
+      this.pids = id === 0 ? '' : id;
       this.fetchData(true)
+      this.fetchBrandList()
     },
     returnBack() {
       this.$router.go(-1);
@@ -508,24 +643,43 @@ export default {
       this.isFetching = true;
 
       // 判断使用哪个接口
+      // 判断使用哪个接口
       const hasKeyword = this.searchValue && this.searchValue.trim();
-      const apiMethod = hasKeyword ? searchProduct : productList;
 
-      // ✅ 构建请求参数：搜索/列表都带全部筛选
+      // ✅ 卡券分类：18=文娱(kaquan/wenyu)  5=生活服务(kaquan/shfw)
+      const cateId = Number(this.shop_cate_id);
+      const isKaquan = cateId === 18 || cateId === 5;
+      const isWenyu = cateId === 5;
+
       const filterParams = this.buildFilterParams();
       let params = {};
+      let apiMethod;
 
-      if (hasKeyword) {
+      if (isKaquan) {
+        // ✅ 卡券接口：独立参数体系，不传 shop_cate_id / sort / order
+        apiMethod = isWenyu ? kaquanWenyu : kaquanShfw;
+        params = {
+          pid: this.pids || '',
+          type: this.synthesisId,                       // 1-5 与文档正好一一对应
+          keyword: hasKeyword ? this.searchValue.trim() : '',
+          minprice: this.bottomPrice || '',             // 文档必填，空也要传
+          maxprice: this.highestPrice || '',            // 文档必填，空也要传
+          page: this.pageno,
+          limit: 10                                     // 和原列表每页条数保持一致
+        };
+      } else if (hasKeyword) {
+        apiMethod = searchProduct;
         params = {
           has_shop_cate: 1,
           keyword: this.searchValue.trim(),
           page: this.pageno,
           limit: 10,
-          sort: this.getSortType(),   // ✅ 补上：搜索也要按当前排序
-          order: this.getSortOrder(), // ✅
+          sort: this.getSortType(),
+          order: this.getSortOrder(),
           ...filterParams,
         };
       } else {
+        apiMethod = productList;
         params = {
           has_shop_cate: 1,
           page: this.pageno,
@@ -546,18 +700,23 @@ export default {
       apiMethod(params).then(res => {
         this.isFetching = false;
 
-        console.log('=== 接口返回 ===');
-        console.log('完整 res:', res);
-        console.log('res.code:', res.code);
-        console.log('res.data:', res.data);
-        console.log('res.data.data:', res.data && res.data.data);
-
         if (res.code == 200) {
           const data = res.data || {};
-          const list = data.data || [];
+          let list = data.data || [];          // const 改成 let
           this.total = data.total || 0;
 
-          console.log('获取到商品数量:', list.length);
+          // ✅ 卡券字段对齐（isKaquan 在上面已定义，这里直接用）
+          if (isKaquan && list.length) {
+            list = list.map(item => ({
+              ...item,                 // id / price / sku / img 原样带上
+              fid: item.class1,        // 详情跳转用的分类id
+              image: item.img,         // 图片别名
+              name: item.title,        // 标题别名
+              spec: item.gueige,       // 规格别名
+              price: item.price,       // 价格
+              sell_price: item.price
+            }))
+          }
 
           // 处理空数据
           if (!list || list.length === 0) {
@@ -580,8 +739,6 @@ export default {
               }
             });
           }
-
-          console.log('当前商品列表:', this.shopList);
 
           // 判断是否还有更多
           if (this.shopList.length >= this.total || list.length < 10) {
@@ -692,12 +849,12 @@ export default {
     const kw = this.$route.query.keyword || '';
     this.searchValue = kw;
 
-    // cate_id
-    // const cateId = this.$route.query.cate_id || this.$route.query.id || '';
-    // this.cate_id = cateId ? Number(cateId) : '';
-
     const shopCateId = this.$route.query.shop_cate_id || '';
     this.shop_cate_id = shopCateId ? Number(shopCateId) : '';
+
+    this.pids = this.$route.query.pid || '';
+
+
     console.log('productList 读到 shop_cate_id =', shopCateId, '类型 =', typeof shopCateId)
     console.log('this.shop_cate_id =', this.shop_cate_id)
     // platform
@@ -731,6 +888,9 @@ export default {
         const kw = newQuery.keyword || '';
         const raw = newQuery.shop_cate_id || '';
         const newId = raw ? Number(raw) : '';
+        const newPid = newQuery.pid || '';
+
+
 
         const platform = newQuery.platform;
         const newPlatform = (platform !== undefined && platform !== '') ? Number(platform) : 0;
@@ -748,7 +908,9 @@ export default {
           newId === this.shop_cate_id && !kw &&
           newPlatform === this.platform && newJdType === this.jd_type &&
           newBrandId === this.brandId &&
-          newMinPrice === this.bottomPrice && newMaxPrice === this.highestPrice
+          newMinPrice === this.bottomPrice && newMaxPrice === this.highestPrice &&
+          newPid === this.pids // ✅ 新增这一行
+
         ) return;
 
         this.searchValue = kw;
@@ -758,7 +920,7 @@ export default {
         this.bottomPrice = newMinPrice;
         this.highestPrice = newMaxPrice;
         this.shop_cate_id = newId;
-
+        this.pids = newPid;
         if (kw && !newId) {
           this.activeTopId = 0;
           this.activeSubId = 0;
@@ -768,6 +930,7 @@ export default {
         }
 
         this.fetchData(true);
+        this.fetchBrandList();
         this.$nextTick(() => { this.scrollToActiveTop(); });
       }
 
@@ -782,6 +945,8 @@ export default {
     this.$nextTick(() => {
       this.scrollToActiveTop()
     })
+
+    this.getClassify()
   },
   beforeDestroy() {
     // 清理定时器
@@ -874,8 +1039,6 @@ export default {
 }
 
 .centerBox .listBox {
-  // display: flex;  
-  // flex-wrap: wrap;
   display: block;
   justify-content: space-between;
   margin-top: 10px;
@@ -1047,14 +1210,61 @@ export default {
 }
 
 
+/* ============ 分类栏：滚动区 + 右侧固定「全部」 ============ */
+.category-bar-inner {
+  display: flex;
+  align-items: flex-start;
+  background: #fff;
+  padding-bottom: 4px;
+}
+
+/* 右侧固定「全部」按钮 */
+.bar-all-btn {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #333;
+  transition: all 0.2s;
+
+  span {
+    margin-top: 2px;
+  }
+
+  &.active {
+    color: #777777;
+    // font-weight: 600;
+  }
+}
+
+.top-all-btn {
+  width: 22px;
+  text-align: center;
+  padding: 2px 0 8px;
+  font-size: 12px;
+  box-shadow: -6px 0 8px -4px rgba(0, 0, 0, 0.06);
+  /* 左侧轻微阴影，和滚动区区分 */
+}
+
+.sub-all-btn {
+  width: 22px;
+  text-align: center;
+  padding: 5px 0;
+  font-size: 12px;
+  box-shadow: -6px 0 8px -4px rgba(0, 0, 0, 0.06);
+}
+
 /* ============ 大分类横向滚动 ============ */
 .top-category-bar {
-  background: #fff;
-  padding: 1px 0 8px 0;
+  padding: 0;
   overflow: hidden;
   // border-bottom: 1px solid #f5f5f5;
 
   .category-scroll {
+    flex: 1;
+    min-width: 0;
     display: flex;
     overflow-x: auto;
     white-space: nowrap;
@@ -1072,12 +1282,10 @@ export default {
       padding: 2px 6px;
       font-size: 12px;
       color: #333;
-      // background: #f7f7f7;
-      // border-radius: 16px;
       cursor: pointer;
       transition: all 0.2s;
 
-      /* ✅ 图标 + 文字上下排列 */
+      /* 图标 + 文字上下排列 */
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1089,9 +1297,7 @@ export default {
         height: 32px;
         object-fit: contain;
         border-radius: 50%;
-
         background: #fff;
-        /* 未选中：图标白底圆形 */
         padding: 2px;
         box-sizing: border-box;
         transition: all 0.2s;
@@ -1103,17 +1309,11 @@ export default {
         background-color: #f7f7f7;
         padding: 2px 6px;
         border-radius: 10px;
-        // line-height: 1.2;
         transition: all 0.2s;
       }
 
-      /* ✅ 选中：整块高亮 + 图标放大描边 + 文字变白加粗 */
+      /* 选中：图标放大描边 + 文字高亮 */
       &.active {
-        // background: linear-gradient(135deg, #FF6B6B, #ED3137);
-        // color: #fff;
-        // font-weight: 700;
-        // box-shadow: 0 2px 8px rgba(237, 49, 55, 0.35);
-
         .cat-img {
           background: #fff;
           transform: scale(1.12);
@@ -1132,11 +1332,12 @@ export default {
 
 /* ============ 小分类横向滚动 ============ */
 .sub-category-bar {
-  background: #fff;
-  padding: 1px 0px 4px 0;
+  padding: 0px 0px 4px 0;
   overflow: hidden;
 
   .sub-scroll {
+    flex: 1;
+    min-width: 0;
     display: flex;
     overflow-x: auto;
     white-space: nowrap;
@@ -1159,7 +1360,7 @@ export default {
       cursor: pointer;
       transition: all 0.2s;
 
-      /* ✅ 图标 + 文字上下排列 */
+      /* 图标 + 文字上下排列 */
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1180,15 +1381,14 @@ export default {
       .sub-name {
         line-height: 1.2;
         transition: all 0.2s;
-        padding-top: 5px;font-size: 12px;
+        padding-top: 5px;
+        font-size: 12px;
       }
 
-      /* ✅ 选中：整块高亮 + 图标放大描边 + 文字加粗 */
+      /* 选中：整块高亮 + 图标放大描边 */
       &.active {
         background: linear-gradient(135deg, #FFE3E0, #FFD0CC);
         color: #CD3638;
-        // font-weight: 700;
-        // box-shadow: 0 2px 6px rgba(205, 54, 56, 0.15);
 
         .sub-img {
           transform: scale(1.12);
@@ -1201,6 +1401,81 @@ export default {
       }
     }
   }
+}
+
+/* ============ 全部分类网格面板 ============ */
+.all-category-panel {
+  position: absolute;
+  width: 94%;
+  left: 0;
+  top: 50px;
+  background: #fff;
+  padding: 16px 10px 8px;
+
+  .panel-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px 0;
+  }
+
+  .panel-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+
+    .panel-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 16px;
+      overflow: hidden;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+      }
+    }
+
+    .panel-all {
+      background: linear-gradient(135deg, #FF6B6B, #ED3137);
+    }
+
+    .panel-name {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #333;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+  }
+
+  .panel-footer {
+    margin-top: 18px;
+    padding: 10px 0 4px;
+    text-align: center;
+    color: #999;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+}
+
+.all-category-panel.subClss {
+
+  top: 127px !important;
 }
 
 .brandSearch {
@@ -1255,7 +1530,7 @@ export default {
 .no-brand {
   text-align: center;
   color: #999;
-  font-size: 13px;
+  font-size: 12px;
   padding: 20px 0;
 }
 

@@ -6,11 +6,12 @@
     </div>
     <div class="shop-info">
       <div class="shop-title"> {{ listItem.title }}</div>
-      <span  v-if="![23, 24].includes(listItem.platform)" style=" 
+      <span v-if="![23, 24].includes(listItem.platform)" style=" 
        background-color: #DD0A09;color: #ffffff;border-radius: 2px;font-size: 10px;font-weight: 400;
        line-height: 14px;padding: 1px 2px; "> {{ getPlatformName(listItem.platform, listItem.jd_type) }}</span>
 
-      <div class="shop-price-box">
+      <div class="shop-price-box" v-if="!(listItem.platform == 24 && Number(formatPrice(listItem.sell_price)) == 0)">
+
         <span class="price-symbol">¥</span>
         <span class="price">{{ formatPrice(listItem.sell_price) }}</span>
         <span class="market-price" v-if="showMarketPrice">
@@ -97,18 +98,39 @@ export default {
       }
 
 
- if (platform === 23) {
-        
-      this.$router.push({path: "/couponsDetailfilm", query: {id: '' + item.id}})
-     
-        return
+      if (platform === 23) {
+
+        this.$router.push({ path: "/couponsDetailfilm", query: { id: '' + item.id } })
+
+        return false
       }
 
-       if (platform === 24) {
-         
-      this.$router.push({path: "/couponsDetailfilms", query: {id: '' + item.id}})
-     
+      if (platform === 24) {
+
+        const match = (item.url || '').match(/(?:[?&]|^)ppid=([^&#]*)/)
+        const ppid = match ? match[1] : ''
+        // if (item.url) {
+
+        //   this.$router.push({
+        //     path: '/DirectChargenew', // 按实际路由调整
+        //     query: { ppid: item.url.split('ppid=')[1].split('&')[0] }
+        //   });
+        //   return false
+        // }
+        if (ppid) {
+          this.$router.push({
+            path: '/DirectChargenew',
+            query: { ppid: ppid }
+          })
+          return
+        }
+
+        this.$router.push({ path: "/couponsDetailfilms", query: { id: '' + item.id } })
+
         return
+
+
+
       }
 
 

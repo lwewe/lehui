@@ -193,6 +193,7 @@
 import axios from 'axios';
 import NewShopList from "@/components/NewShopList.vue";
 import { searchProduct, productList, categoryList, ProductBrandList } from "@/api/lhjdtm";
+import { kaquanWenyu, kaquanShfw } from "@/api/lehuifilm";
 
 export default {
   name: "ProductList",
@@ -207,6 +208,7 @@ export default {
       activeTopId: 0,         // 当前大分类 id（0=全部）
       activeSubId: 0,         // 当前小分类 id（0=全部）
       shop_cate_id: '',
+      pids: '',
       // ✅ 全部分类面板
       showCategoryPanel: false,
       categoryPanelType: 'top',   // 'top'=展示一级分类 / 'sub'=展示当前一级下的二级分类
@@ -279,6 +281,7 @@ export default {
   methods: {
     // ✅ 点右侧「全部」：展开/收起分类面板
     toggleCategoryPanel(type) {
+    
       if (this.showCategoryPanel && this.categoryPanelType === type) {
         this.showCategoryPanel = false;
       } else {
@@ -550,6 +553,7 @@ export default {
 
     // 点击大分类
     changeTopCategory(id) {
+     
       this.brandId = '';
       // 如果点的是同一个大分类且已经在“全部”，不重复请求
       if (this.activeTopId === id && this.activeSubId === 0) return;
@@ -557,7 +561,7 @@ export default {
       this.activeTopId = id;
       this.activeSubId = 0; // 小分类全部高亮
       this.shop_cate_id = id === 0 ? '' : id;
-
+      this.pids = '';
       // 🚨 更新小分类 UI
       this.updateSubCategories();
 
@@ -570,10 +574,12 @@ export default {
 
     // 点击小分类
     changeSubCategory(id) {
+       this.brandId= ''
       if (this.activeSubId === id) return
       this.activeSubId = id
       // 小分类切换后按小分类 id 请求
       this.shop_cate_id = id === 0 ? this.activeTopId : id
+      this.pids = id === 0 ? '' : id;
       this.fetchData(true)
       this.fetchBrandList()
     },
@@ -600,24 +606,43 @@ export default {
       this.isFetching = true;
 
       // 判断使用哪个接口
+      // 判断使用哪个接口
       const hasKeyword = this.searchValue && this.searchValue.trim();
-      const apiMethod = hasKeyword ? searchProduct : productList;
 
-      // ✅ 构建请求参数：搜索/列表都带全部筛选
+      // ✅ 卡券分类：18=文娱(kaquan/wenyu)  5=生活服务(kaquan/shfw)
+      const cateId = Number(this.shop_cate_id);
+      const isKaquan = cateId === 18 || cateId === 5;
+      const isWenyu = cateId === 5;
+
       const filterParams = this.buildFilterParams();
       let params = {};
+      let apiMethod;
 
-      if (hasKeyword) {
+      if (isKaquan) {
+        // ✅ 卡券接口：独立参数体系，不传 shop_cate_id / sort / order
+        apiMethod = isWenyu ? kaquanWenyu : kaquanShfw;
+        params = {
+          pid: this.pids || '',
+          type: this.synthesisId,                       // 1-5 与文档正好一一对应
+          keyword: hasKeyword ? this.searchValue.trim() : '',
+          minprice: this.bottomPrice || '',             // 文档必填，空也要传
+          maxprice: this.highestPrice || '',            // 文档必填，空也要传
+          page: this.pageno,
+          limit: 10                                     // 和原列表每页条数保持一致
+        };
+      } else if (hasKeyword) {
+        apiMethod = searchProduct;
         params = {
           has_shop_cate: 1,
           keyword: this.searchValue.trim(),
           page: this.pageno,
           limit: 10,
-          sort: this.getSortType(),   // ✅ 补上：搜索也要按当前排序
-          order: this.getSortOrder(), // ✅
+          sort: this.getSortType(),
+          order: this.getSortOrder(),
           ...filterParams,
         };
       } else {
+        apiMethod = productList;
         params = {
           has_shop_cate: 1,
           page: this.pageno,
@@ -631,6 +656,7 @@ export default {
         }
       }
 
+
       console.log('请求参数:', params, '使用接口:', hasKeyword ? 'searchProduct' : 'productList');
 
       // 执行请求
@@ -639,8 +665,21 @@ export default {
 
         if (res.code == 200) {
           const data = res.data || {};
-          const list = data.data || [];
+          let list = data.data || [];          // const 改成 let
           this.total = data.total || 0;
+
+          // ✅ 卡券字段对齐（isKaquan 在上面已定义，这里直接用）
+          if (isKaquan && list.length) {
+            list = list.map(item => ({
+              ...item,                 // id / price / sku / img 原样带上
+              fid: item.class1,        // 详情跳转用的分类id
+              image: item.img,         // 图片别名
+              name: item.title,        // 标题别名
+              spec: item.gueige,       // 规格别名
+              price: item.price,       // 价格
+              sell_price: item.price
+            }))
+          }
 
           // 处理空数据
           if (!list || list.length === 0) {
@@ -775,6 +814,10 @@ export default {
 
     const shopCateId = this.$route.query.shop_cate_id || '';
     this.shop_cate_id = shopCateId ? Number(shopCateId) : '';
+
+    this.pids = this.$route.query.pid || '';
+
+
     console.log('productList 读到 shop_cate_id =', shopCateId, '类型 =', typeof shopCateId)
     console.log('this.shop_cate_id =', this.shop_cate_id)
     // platform
@@ -808,6 +851,9 @@ export default {
         const kw = newQuery.keyword || '';
         const raw = newQuery.shop_cate_id || '';
         const newId = raw ? Number(raw) : '';
+        const newPid = newQuery.pid || '';
+
+
 
         const platform = newQuery.platform;
         const newPlatform = (platform !== undefined && platform !== '') ? Number(platform) : 0;
@@ -825,7 +871,9 @@ export default {
           newId === this.shop_cate_id && !kw &&
           newPlatform === this.platform && newJdType === this.jd_type &&
           newBrandId === this.brandId &&
-          newMinPrice === this.bottomPrice && newMaxPrice === this.highestPrice
+          newMinPrice === this.bottomPrice && newMaxPrice === this.highestPrice &&
+          newPid === this.pids // ✅ 新增这一行
+
         ) return;
 
         this.searchValue = kw;
@@ -835,7 +883,7 @@ export default {
         this.bottomPrice = newMinPrice;
         this.highestPrice = newMaxPrice;
         this.shop_cate_id = newId;
-
+        this.pids = newPid;
         if (kw && !newId) {
           this.activeTopId = 0;
           this.activeSubId = 0;

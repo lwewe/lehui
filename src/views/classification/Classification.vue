@@ -195,10 +195,14 @@ export default {
 
     // 点击二级子分类
     toMore2(id, id2, index1, index2) {
-//  alert(id)
-//  alert(id2) 
-//  return
- 
+//   alert(id)
+//   alert(id2) 
+//   return false
+//  if(id === 18){
+
+//  }
+
+
 if(id ===  5 ){
   this.navigateToProductList({ shop_cate_id:5, pid:id2 });
   return
