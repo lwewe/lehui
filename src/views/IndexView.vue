@@ -93,15 +93,25 @@
       <!-- 222 -->
       <div class="addbg2">
 
-        <div
-          style="font-weight: 600;font-size: 15px;color: #FFFFFF;padding-bottom: 8px; text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.4); ">
-          超级补贴<span style="font-size: 12px;font-weight: normal;"> | 爆款低价 ~</span></div>
-        <!--      限时抢购 addff-->
-        <div class="bgfff pd10 bdr10 mb10">
+
+        <!--      限时抢购 @click="HomeFlashSalePage()"addff-->
+        <div class="card-header"  style="margin-bottom: 0;border-radius: 10px 10px 0 0;">
+          <span style="display: flex; align-items: center;">
+
+            <span class="title title1">生活服务 <span style="font-size: 12px;"> | 解锁生活新方式</span></span>
+          </span>
+          <span class="sub" @click="goToFour()">查看更多 <img src="../assets/idjt.png" style="width: 10px;height: 10px;"> </span>
+        </div>
+        <div class="bgfff pd10   mb10" style=" border-radius: 0 0 10px 10px;   background:#E9F3FC;">
+
           <div class="imageSlider">
             <div class="sliderContainer">
               <div class="sliderItem" v-for="(item, index) in imageList" :key="index">
                 <img :src="item.img" @click="goToFour(index, item)" alt="" class="sliderImg">
+                <span style="width: 100%;
+    text-align: center;
+    font-size: 12px;
+    display: inline-block; padding-top: 4px;">{{ item.title }}</span>
               </div>
             </div>
           </div>
@@ -1898,6 +1908,16 @@ export default {
       this.currentSortPage = pageIndex
     },
     goToFour(index, item) {
+    
+ 
+     sessionStorage.setItem('fromClassification', 'true');
+      this.$router.push({
+        path: "/productList",
+        query: { shop_cate_id:18, t: Date.now() } // query 里现在是 shop_cate_id
+      });
+
+    
+    return false
       console.log(item)
 
       let pid = '';
@@ -3313,8 +3333,8 @@ export default {
     display: flex;
     gap: 10px;
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
+    //  scroll-snap-type: x mandatory;
+    // -webkit-overflow-scrolling: touch;
 
     /* 隐藏滚动条 */
     &::-webkit-scrollbar {
@@ -3324,12 +3344,16 @@ export default {
     scrollbar-width: none;
 
     .sliderItem {
-      flex: 0 0 calc((100% - 66px) / 3.5);
+      flex: 1 1 0;
+      /* 关键：5个平分剩余宽度 */
+      min-width: 0;
+      // flex: 0 0 calc((100% - 139px) / 3.5);
       /* 显示3.5个 */
-      scroll-snap-align: start;
+      //  scroll-snap-align: start;
 
       .sliderImg {
-        width: 100%;
+        width: 90%;
+        margin: auto;
         border-radius: 8px;
         // max-height: 90px;
         display: block;
@@ -3497,7 +3521,12 @@ export default {
   // background: linear-gradient(181deg, rgba(247, 254, 254, 0.8) 0%, #F2FDFD 100%);
 
 }
+.card-header .title.title1 {
+ width: 210px;
+  background: url(../assets/b-33.png) no-repeat;
+   background-size: cover;
 
+}
 .card-header .sub {
   color: #304CA3;
   font-size: 11px;

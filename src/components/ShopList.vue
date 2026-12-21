@@ -88,10 +88,11 @@ export default {
 
       // 盒马
       if (platform === 4) {
+        
         this.$router.push({
           path: '/HemaDetail',
           query: {
-            product_id: item.product_id || item.third_product_id, homeFlg: 1
+            product_id: item.product_id || item.third_product_id, homeFlg: this.$route.query.platform  == 4 ? '' : 1
           }
         })
         return
@@ -99,6 +100,7 @@ export default {
 
 
       if (platform === 23) {
+ 
 
         this.$router.push({ path: "/couponsDetailfilm", query: { id: '' + item.id } })
 
@@ -106,7 +108,7 @@ export default {
       }
 
       if (platform === 24) {
-
+ 
         const match = (item.url || '').match(/(?:[?&]|^)ppid=([^&#]*)/)
         const ppid = match ? match[1] : ''
         // if (item.url) {
@@ -118,12 +120,15 @@ export default {
         //   return false
         // }
         if (ppid) {
+ 
+
           this.$router.push({
             path: '/DirectChargenew',
             query: { ppid: ppid }
           })
-          return
+          return false
         }
+ 
 
         this.$router.push({ path: "/couponsDetailfilms", query: { id: '' + item.id } })
 

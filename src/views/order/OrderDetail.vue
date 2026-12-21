@@ -47,7 +47,8 @@
             </div>
             <div class="number">×{{ item.quantity || detail.quantity }}</div>
           </div>
-          <div style="font-size: 12px;text-align: right;" @click="goLogistics(item.id, detail.id, detail.delivery)">查看物流
+         
+          <div style="font-size: 12px;text-align: right;" v-if="item.express_list.length > 0"   @click="goLogistics(item.id, detail.id, detail.delivery)">查看物流
           </div>
         </div>
       </div>

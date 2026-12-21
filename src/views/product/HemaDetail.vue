@@ -184,7 +184,7 @@ export default {
   data() {
     return {
       loadedProductId: "",   //    
-      homeFlg:this.$route.query.homeFlg,
+      // homeFlg:this.$route.query.homeFlg,
       loadingflag: true,
       onIndex: 1,
       detail: {},
@@ -241,6 +241,9 @@ export default {
     }
   },
   computed: {
+     homeFlg() {
+    return this.$route.query.homeFlg;
+  },
     detailImages() {
       const list = this.detail.description_images || [];
       return Array.isArray(list) ? list.filter(Boolean) : [];

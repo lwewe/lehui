@@ -598,7 +598,15 @@ export default {
           if (res.code == 200) {
 
 
-            setTimeout(() => { this.$router.replace("/orderInfo") }, 1000)
+            setTimeout(() => { this.$router.replace({
+              path: '/orderInfo',
+              query: { refresh: Date.now() }
+            }) }, 1000)
+
+
+            
+
+          
           } else {
             // this.isShow = true
             this.pass = ""

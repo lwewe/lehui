@@ -396,11 +396,12 @@ export default {
     align-items: center;
     gap: 10px;
     margin-top: 10px;
-flex-wrap: wrap;
+    flex-wrap: wrap;
+
     .card {
       background-color: #F6F6F6;
       border-radius: 30px;
-      width: 60px;
+      width: 83px;
       height: 32px;
       line-height: 33px;
       text-align: center;

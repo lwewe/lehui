@@ -90,6 +90,7 @@
           <div class="panel-item" v-for="(item, index) in panelCategories" :key="item.id"
             @click="selectPanelCategory(item)">
             <div class="panel-icon">
+              
               <img v-if="item.img" :src="item.img" alt="" />
               <span v-else>{{ (item.title || item.name || '').charAt(0) }}</span>
             </div>
@@ -135,7 +136,7 @@
           <div class="title">全部筛选</div>
 
           <!-- 品牌筛选 -->
-          <div class="listItem" v-if="brandGroups.length > 0">
+          <div class="listItem" v-if="brandGroups.length > 0 && activeTopId != 5 && activeTopId != 18">
             <div class="titleItem">品牌</div>
             <div class="brandSearch">
               <input v-model="brandKeyword" class="brandSearchInput" placeholder="搜索品牌" />
@@ -165,7 +166,7 @@
           </div>
 
 
-          <div class="listItem" v-if="allBrands.length > 0 && shop_cate_id === 5">
+          <div class="listItem" v-if="allBrands.length > 0 && activeTopId === 5">
             <div class="titleItem">品牌</div>
             <div style="display: flex;width: 100%;    flex-wrap: wrap;">
               <div class="brandGroup" v-for="items in allBrands" :key="items.id">
@@ -181,7 +182,7 @@
 
           </div>
 
- <div class="listItem" v-if="allBrands1.length > 0 && shop_cate_id === 18">
+          <div class="listItem" v-if="allBrands1.length > 0 && activeTopId === 18">
             <div class="titleItem">品牌</div>
             <div style="display: flex;width: 100%;    flex-wrap: wrap;">
               <div class="brandGroup" v-for="items in allBrands1" :key="items.id">
@@ -329,7 +330,7 @@ export default {
       });
     },
     getClassify1() {
-      kaquanBrand({fid:5, limit: 200 }).then(res => {
+      kaquanBrand({ fid: 5, limit: 200 }).then(res => {
         if (res.code == 200) {
 
           this.allBrands1 = res.data.data || [];
@@ -374,18 +375,40 @@ export default {
     },
 
     // ✅ 面板里点某个分类：选中它并收起
+    // selectPanelCategory(item) {
+    //   this.showCategoryPanel = false;
+    //   if (this.categoryPanelType === 'sub') {
+    //     if (this.activeSubId === item.id) return;
+    //     this.activeSubId = item.id;
+    //     this.shop_cate_id = item.id;
+    //     this.fetchData(true);
+    //     this.fetchBrandList()
+    //   } else {
+    //     this.changeTopCategory(item.id);
+    //   }
+    // },
+        // ✅ 面板里点某个分类：选中它并收起
     selectPanelCategory(item) {
       this.showCategoryPanel = false;
       if (this.categoryPanelType === 'sub') {
         if (this.activeSubId === item.id) return;
         this.activeSubId = item.id;
         this.shop_cate_id = item.id;
+
+        // ✅ 文娱会员(5)/生活服务(18)：面板二级 = 卡券品牌，要同步 pids，且不请求普通品牌接口
+        if (this.activeTopId === 5 || this.activeTopId === 18) {
+          this.pids = item.id;
+          this.fetchData(true);
+          return;
+        }
+
         this.fetchData(true);
         this.fetchBrandList()
       } else {
         this.changeTopCategory(item.id);
       }
     },
+
 
     scrollToLetter(letter) {
       if (!this.availableLetters.includes(letter)) return;
@@ -446,6 +469,7 @@ export default {
     },
     changeBrand1(id) {
       this.pids = id;
+      this.activeSubId = id;
       //  this.brandId = (this.brandId == id) ? '' : id;
     },
 
@@ -514,15 +538,20 @@ export default {
           this.categoryList = rawData.map(item => {
             const topId = Number(item.id);
             // 精准匹配 pid
-            const myChildren = allChildren
-              .filter(child => Number(child.pid) === topId || Number(child.pid) === Number(item.id))
-              .map(child => ({
-                id: Number(child.id),
-                pid: Number(child.pid),
-                title: child.name || '',
-                img: child.tbimg || ''
-              }));
-
+            // const myChildren = allChildren
+            //   .filter(child => Number(child.pid) === topId || Number(child.pid) === Number(item.id))
+            //   .map(child => ({
+            //     id: Number(child.id),
+            //     pid: Number(child.pid),
+            //     title: child.name || '',
+            //     img: child.tbimg || ''
+            //   }));
+            const myChildren = (item.children || []).map(child => ({
+              id: Number(child.id),
+              pid: Number(child.pid) || topId,          // 没有 pid 就挂当前一级
+              title: child.name || child.title || '',   // 兼容 name / title
+              img: child.tbimg || child.img || ''       // 兼容 tbimg / img
+            }));
             return {
               id: topId,
               pid: Number(item.pid),
@@ -568,40 +597,38 @@ export default {
         return
       }
 
-      const findInTree = (list, topObj = null, parentId = null) => {
-        for (const item of list) {
-          const currentTop = item.pid === 0 ? item : topObj;
-          if (item.id === id) {
-            return { item, top: currentTop, parentId };
-          }
-          if (item.children && item.children.length > 0) {
-            const found = findInTree(item.children, currentTop, item.id);
-            if (found) return found;
-          }
+      // ✅ 一级优先：先匹配一级，避免 shop_cate_id=18 被文娱会员的二级「QQ绿钻」抢走
+      // ✅ 一级优先：先匹配一级，避免 shop_cate_id=18 被文娱会员的二级「QQ绿钻」抢走
+      const top = this.categoryList.find(c => Number(c.id) === id)
+      if (top) {
+        this.activeTopId = top.id
+        // ✅ URL 带了 pid（二级 id）就高亮它，不让"默认第一个"把它覆盖
+        const urlPid = Number(this.pids)
+        const hasUrlSub = urlPid && (top.children || []).some(s => Number(s.id) === urlPid)
+        this.activeSubId = hasUrlSub ? urlPid : 0
+        this.updateSubCategories()
+        return
+      }
+
+
+      // 再匹配二级
+      for (const c of this.categoryList) {
+        const sub = (c.children || []).find(s => Number(s.id) === id)
+        if (sub) {
+          this.activeTopId = c.id
+          this.activeSubId = sub.id
+          this.updateSubCategories()
+          return
         }
-        return null;
-      };
+      }
 
-      const found = findInTree(this.categoryList);
-      if (found) {
-        this.activeTopId = found.top.id;
-
-        // 🚨 修复：如果是二级分类，直接高亮二级分类；否则清空
-        if (found.item.pid === 0) {
-          this.activeSubId = 0;
-        } else {
-          this.activeSubId = found.item.id;
-        }
-
-        // 🚨 核心修复：瞬间更新 SubCategories，不再等待下一轮渲染！
-        this.updateSubCategories();
-
-      } else if (this.topCategories.length > 0) {
-        this.activeTopId = this.topCategories[0].id;
-        this.activeSubId = 0;
-        this.updateSubCategories();
+      if (this.topCategories.length > 0) {
+        this.activeTopId = this.topCategories[0].id
+        this.activeSubId = 0
+        this.updateSubCategories()
       }
     },
+
 
     updateSubCategories() {
       if (this.activeTopId === 0) {
@@ -611,10 +638,20 @@ export default {
       const currentTop = this.categoryList.find(c => Number(c.id) === Number(this.activeTopId));
       if (currentTop && currentTop.children && currentTop.children.length > 0) {
         this.subCategories = currentTop.children;
+
+        // ✅ 只有文娱会员(5)/生活服务(18)默认选中二级第一个，其他分类不走这段
+        const topId = Number(this.activeTopId);
+        if ((topId === 5 || topId === 18) && Number(this.activeSubId) === 0) {
+          const first = currentTop.children[0];
+          this.activeSubId = first.id;
+          this.shop_cate_id = first.id;
+          this.pids = first.id;
+        }
       } else {
         this.subCategories = [];
       }
     },
+
 
     // 点击大分类
     changeTopCategory(id) {
@@ -633,7 +670,10 @@ export default {
       // 请求商品数据
       this.fetchData(true);
       this.scrollToActiveTop();
-      this.fetchBrandList()
+      // this.fetchBrandList()
+       if (this.activeTopId !== 5 && this.activeTopId !== 18) {
+        this.fetchBrandList()
+      }
 
     },
 
@@ -646,7 +686,12 @@ export default {
       this.shop_cate_id = id === 0 ? this.activeTopId : id
       this.pids = id === 0 ? '' : id;
       this.fetchData(true)
-      this.fetchBrandList()
+      // this.fetchBrandList()
+
+      if (this.activeTopId !== 5 && this.activeTopId !== 18) {
+        this.fetchBrandList()
+      }
+
     },
     returnBack() {
       this.$router.go(-1);
@@ -675,9 +720,16 @@ export default {
       const hasKeyword = this.searchValue && this.searchValue.trim();
 
       // ✅ 卡券分类：18=文娱(kaquan/wenyu)  5=生活服务(kaquan/shfw)
-      const cateId = Number(this.shop_cate_id);
-      const isKaquan = cateId === 18 || cateId === 5;
+      // const cateId = Number(this.shop_cate_id);
+      // const isKaquan = cateId === 18 || cateId === 5;
+      // const isWenyu = cateId === 5;
+
+      // 用 activeTopId 判断：点一级/二级时它始终是 5(文娱) 或 18(生活服务)
+      const cateId = Number(this.activeTopId) || Number(this.shop_cate_id);
+      const isKaquan = cateId === 5 || cateId === 18;
       const isWenyu = cateId === 5;
+
+
 
       const filterParams = this.buildFilterParams();
       let params = {};
@@ -685,6 +737,9 @@ export default {
 
       if (isKaquan) {
         // ✅ 卡券接口：独立参数体系，不传 shop_cate_id / sort / order
+        // apiMethod = isWenyu ? kaquanWenyu : kaquanShfw;
+        if (isWenyu && !Array.isArray(this.allBrands)) this.getClassify();
+        if (!isWenyu && !Array.isArray(this.allBrands1)) this.getClassify1();
         apiMethod = isWenyu ? kaquanWenyu : kaquanShfw;
         params = {
           pid: this.pids || '',
@@ -844,12 +899,14 @@ export default {
 
     // 完成筛选
     complete() {
+
       this.fetchData(true);
       this.showAll = false;
     },
 
     // 重置筛选
     resetting() {
+      this.pids = '';
       this.platform = 0;
       this.jd_type = '';      // ✅
       this.brandId = '';      // ✅
@@ -900,9 +957,17 @@ export default {
     this.bottomPrice = (minPrice !== undefined && minPrice !== '') ? String(minPrice) : '';
     this.highestPrice = (maxPrice !== undefined && maxPrice !== '') ? String(maxPrice) : '';
 
+    // await this.fetchCategory();
+    // this.fetchBrandList();
+    // this.fetchData(true);
+
     await this.fetchCategory();
-    this.fetchBrandList();
+    // 卡券分类用 allBrands/allBrands1，不需要普通品牌列表
+    if (this.activeTopId !== 5 && this.activeTopId !== 18) {
+      this.fetchBrandList();
+    }
     this.fetchData(true);
+
 
     // 分类树拿到后，DOM 更新完，滚一次
     this.$nextTick(() => {
@@ -957,8 +1022,13 @@ export default {
           this.locateCategoryById(newId);
         }
 
+        // this.fetchData(true);
+        // this.fetchBrandList();
+
         this.fetchData(true);
-        this.fetchBrandList();
+        if (this.activeTopId !== 5 && this.activeTopId !== 18) {
+          this.fetchBrandList();
+        }
         this.$nextTick(() => { this.scrollToActiveTop(); });
       }
 
@@ -974,8 +1044,8 @@ export default {
       this.scrollToActiveTop()
     })
 
-    this.getClassify()
-    this.getClassify1()
+    // this.getClassify()
+    // this.getClassify1()
   },
   beforeDestroy() {
     // 清理定时器
