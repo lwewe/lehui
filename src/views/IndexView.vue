@@ -409,6 +409,8 @@ import { getTuangouLoginUrl } from "@/api/meituantuangou";
 import { getXiaoxiangLoginUrl } from "@/api/xiaoxiang";
 import { getHemaLoginUrlshangcheng } from "@/api/hemashangcheng";
 
+import { getTuanyouLoginUrl } from "@/api/tuanyou";
+
 
 import { getClassifyList } from "@/api/classify";
 
@@ -2498,10 +2500,33 @@ export default {
         console.log('multiCategoryData:', this.multiCategoryData)
       }).catch(err => console.error('getIndex 失败:', err))
     },
+    // 跳转到团油（同锅圈：跳收银台，卡+微信）
+async goToTuanyou() {
+    if (this.isGettingLocation) return;
+    this.isGettingLocation = true;
+    try {
+        this.$toast.loading({ message: '正在跳转团油...', forbidClick: true, duration: 0 });
+        const res = await getTuanyouLoginUrl();
+        this.$toast.clear();
+        console.log('团油响应:', res);
+        if (res.code === 200 && res.data && res.data.h5Url) {
+            window.location.href = res.data.h5Url;
+        } else {
+            this.$toast.fail(res.msg || '获取登录链接失败');
+        }
+    } catch (error) {
+        console.error('团油跳转失败:', error);
+        this.$toast.clear();
+        this.$toast.fail('跳转失败，请重试');
+    } finally {
+        this.isGettingLocation = false;
+    }
+},
     handleMultiCategoryClick(item) {
       console.log(item)
       if (item.id === 117) {
-        this.$toast('测试中~');
+        return this.goToTuanyou()
+        //this.$toast('测试中~');
         return
       }
       console.log('==============')

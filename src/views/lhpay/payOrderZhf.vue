@@ -149,6 +149,10 @@ import {
 // 只有物美（2）不能微信，其他都允许
 const PAY_CAPABILITY = {
   '2': { card: true, wechat: false, cardOnly: true },   // 物美：只能卡
+  '15': { card: true, wechat: false, cardOnly: true },   // 华润OLE
+  '16': { card: true, wechat: false, cardOnly: true },   // 华润BLT
+  '17': { card: true, wechat: false, cardOnly: true },   // 京客隆
+  '18': { card: true, wechat: true,  cardOnly: false },  // 团油：卡+微信（同锅圈）
   default: { card: true, wechat: true, cardOnly: false } // 其他全部允许微信
 };
 export default {
@@ -661,6 +665,13 @@ export default {
       'wyj_interface': '13',             // 无印良品    ← 原 '12'，改 '13'
       'zfb_interface': '14',             // 支付宝      ← 原 '13'，改 '14'
 
+
+      'hrole_interface': '15',           // 华润OLE
+      'hrblt_interface': '16',           // 华润BLT
+      'jkl_interface': '17',             // 京客隆
+     // 'tuanyou_interface': '18',         // 团油
+
+'gas_station_interface': '18',
       'housing_jd_interface': '20',      // JD上门家政
 
       'bestway_hotel_interface': '21',   // 特惠酒店（bestway）  ← 新增

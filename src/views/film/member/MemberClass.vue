@@ -1,18 +1,19 @@
 <template>
   <div class="memberindex">
     <NProgress v-if="loadingflag" />
-    
+
     <div class="memberBox">
       <!-- 品牌横向列表：高亮首页跳转过来的对应品牌 -->
       <div class="brand-scroll-box" v-if="brandList.length > 0" ref="brandBox">
-        <div 
-          class="brand-item" 
-          v-for="item in brandList" 
+        <div
+          class="brand-item"
+          v-for="item in brandList"
           :key="item.id || 'all'"
           :class="{ 'brand-active': activeBrandId === item.id }"
           @click="handleBrandClick(item.id)"
         >
-          <p>{{ item.title }}</p>
+          <img v-if="getBrandImg(item)" :src="getBrandImg(item)" />
+          <span>{{ item.title }}</span>
         </div>
       </div>
     </div>
@@ -41,6 +42,10 @@ export default {
       brandList: [],
       activeBrandId: '',      // 接收首页传来的 pid，'' 代表全部
 
+      // 「全部」的内置图标（白色四宫格，无需图片资源）
+      allBrandIcon:
+        "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M3%203h8v8H3zm10%200h8v8h-8zM3%2013h8v8H3zm10%200h8v8h-8z%22%2F%3E%3C%2Fsvg%3E",
+
       qitalist: [],
       pageno: 1,
       pagesize: 20,
@@ -53,6 +58,11 @@ export default {
     };
   },
   methods: {
+    // 兼容后端不同的图标字段名
+    getBrandImg(item) {
+      return item.img || item.icon || item.logo || item.pic || item.image || "";
+    },
+
     getClassify() {
       kaquanIndex({}).then(res => {
         if (res.code == 200) {
@@ -68,7 +78,7 @@ export default {
             this.activeCategoryId = this.classifyList[0].id;
           }
 
-          // 关键：首页品牌图标的 pid 在这里接收，赋给 activeBrandId
+          // 首页品牌图标的 pid 在这里接收，赋给 activeBrandId
           if (routePid !== undefined && routePid !== '' && routePid !== null) {
             this.activeBrandId = String(routePid);
           }
@@ -124,15 +134,22 @@ export default {
             }
           }
 
-          this.brandList = [{ id: '', title: '全部' }, ...list];
+          // 「全部」也带上图标
+          this.brandList = [
+            { id: '', title: '全部', img: this.allBrandIcon },
+            ...list
+          ];
           this.scrollToActiveBrand();
         }
       });
     },
 
-    // 点击品牌 tab：再点一次取消回「全部」
+    // 点击品牌 tab：点当前已激活品牌保持固定；先定位再刷列表
     handleBrandClick(pid) {
-      this.activeBrandId = this.activeBrandId === pid ? '' : pid;
+      if (this.activeBrandId === pid) return;
+      this.activeBrandId = pid;
+      // 先滚动定位，避免随后列表刷新冲掉滚动位置
+      this.scrollToActiveBrand();
       this.reloadList();
     },
 
@@ -176,6 +193,10 @@ export default {
           if (list.length < this.pagesize) {
             this.finished = true;
           }
+          // 列表重渲染后再校准一次，确保停在选中的品牌
+          if (!isLoadMore) {
+            this.$nextTick(() => this.scrollToActiveBrand());
+          }
         }
       }).catch(() => {
         this.listLoading = false;
@@ -196,15 +217,25 @@ export default {
       }
     },
 
-    // 把选中的品牌滚动到可视区中间
+    // 把选中的品牌水平滚动到可视区中间（即时滚动，不受布局变化影响）
     scrollToActiveBrand() {
       this.$nextTick(() => {
         const box = this.$refs.brandBox;
-        if (!box || !this.activeBrandId) return;
-        const active = box.querySelector('.brand-active');
-        if (active) {
-          active.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        if (!box) return;
+        // 未选中品牌时回到开头（「全部」）
+        if (!this.activeBrandId) {
+          box.scrollLeft = 0;
+          return;
         }
+        const active = box.querySelector('.brand-active');
+        if (!active) return;
+
+        const boxRect = box.getBoundingClientRect();
+        const activeRect = active.getBoundingClientRect();
+        const delta =
+          (activeRect.left - boxRect.left) - (box.clientWidth - activeRect.width) / 2;
+        // 即时赋值，不用 smooth（动画会被列表重渲染打断）
+        box.scrollLeft = box.scrollLeft + delta;
       });
     },
 
@@ -280,11 +311,12 @@ export default {
 }
 
 .brand-scroll-box {
+  position: relative; /* 让 .brand-item 的 offsetLeft 相对本容器，滚动计算才准确 */
   display: flex;
   overflow-x: auto;
   padding: 0px 0 0px 0;
   &::-webkit-scrollbar { display: none; }
-  
+
   .brand-item {
     flex-shrink: 0;
     width: 60px;
@@ -297,16 +329,16 @@ export default {
     transition: all 0.3s;
 
     img {
-      width: 40px;
-      height: 40px;
+      width: 20px;
+      height:20px;
       object-fit: contain;
-      margin-bottom: 6px;
+      margin-bottom: 0px;
       border-radius: 8px;
       background: rgba(255, 255, 255, 0.1);
       padding: 4px;
     }
 
-    p {
+    span {
       font-size: 12px;
       color: #fff;
       text-align: center;
@@ -314,6 +346,7 @@ export default {
       overflow: hidden;
       text-overflow: ellipsis;
       width: 100%;
+      padding-top: 6px;
     }
 
     &.brand-active {
@@ -322,7 +355,7 @@ export default {
         background: rgba(255, 255, 255, 0.3);
         border: 1px solid #dc495c;
       }
-      p {
+      span {
         font-weight: bold;
         color: #dc495c;
       }

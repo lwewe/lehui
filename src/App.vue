@@ -192,7 +192,9 @@ export default {
 .df {
   display: flex;
 }
-
+.pt4{
+  padding-top: 4px;
+}
 .jcsb {
   justify-content: space-between;
 }

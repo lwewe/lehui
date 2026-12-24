@@ -48,33 +48,21 @@
             <div class="number">×{{ item.quantity || detail.quantity }}</div>
           </div>
          
-          <div style="font-size: 12px;text-align: right;" v-if="item.express_list.length > 0"   @click="goLogistics(item.id, detail.id, detail.delivery)">查看物流
+          <div  class="fs12 df jcsb pt4">
+            <span class="cl8 fs12">{{ item.status_name }}</span>
+         <span  v-if="item.express_list.length > 0"   @click="goLogistics(item.id, detail.id, detail.delivery)">查看物流</span>   
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 快递信息（仅普通订单展示，支持多包裹） -->
-    <!-- <div class="addressBox addressBox2" v-if="thimg != 1 && expressList.length > 0">
-      <div class="itemTitle" style="display: flex;align-items: center;justify-content: space-between;">
-        <span>快递信息</span>
-         
-        <span style="font-size: 12px;color: #666;" @click="goLogistics(detail.id, detail.delivery)">查看物流</span>
-      </div>
-      <div class="orderInfo">
-        <div class="shopPrice" v-for="(exp, index) in expressList" :key="index">
-          <div class="shopPriceText">{{ exp.express_company || '快递' }}</div>
-          <div class="price" @click="copyText(exp.express_no)">
-            {{ exp.express_no }} <span class="copy-icon">复制</span>
-          </div>
-        </div>
-      </div>
-    </div> -->
+     
 
     <!-- 订单信息（通用） -->
     <div class="addressBox addressBox2">
-      <div class="itemTitle df jcsb"><span>订单信息</span> <span v-if="detail.status_name" class="fs12 cl8">{{
-        detail.status_name }}</span></div>
+      <div class="itemTitle df jcsb"><span>订单信息</span>
+       
+        </div>
       <div class="orderInfo">
 
         <!-- 通用：订单号 -->

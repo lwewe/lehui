@@ -81,6 +81,11 @@ import { getTuangouLoginUrl } from "@/api/meituantuangou";
 import { getXiaoxiangLoginUrl } from "@/api/xiaoxiang";
 import { getHemaLoginUrlshangcheng } from "@/api/hemashangcheng";
 
+
+import { getHuarunOleLoginUrl } from "@/api/huarunOle";
+import { getHuarunBltLoginUrl } from "@/api/huarunBlt";
+import { getJingkelongLoginUrl } from "@/api/jingkelong";
+
 export default {
   data() {
     return {
@@ -94,6 +99,73 @@ export default {
     this.fetchData()
   },
   methods: {
+    async goToHuarunOle() {
+      if (this.isGettingLocation) return;
+      this.isGettingLocation = true;
+      try {
+        this.$toast.loading({ message: '正在跳转华润OLE...', forbidClick: true, duration: 0 });
+        const res = await getHuarunOleLoginUrl();
+        this.$toast.clear();
+        console.log('华润OLE响应:', res);
+        if (res.code === 200 && res.data && res.data.h5Url) {
+          window.location.href = res.data.h5Url;
+        } else {
+          this.$toast.fail(res.msg || '获取登录链接失败');
+        }
+      } catch (error) {
+        console.error('华润OLE跳转失败:', error);
+        this.$toast.clear();
+        this.$toast.fail('跳转失败，请重试');
+      } finally {
+        this.isGettingLocation = false;
+      }
+    },
+
+    // 跳转到华润BLT（同物美：直接卡支付）
+    async goToHuarunBlt() {
+      if (this.isGettingLocation) return;
+      this.isGettingLocation = true;
+      try {
+        this.$toast.loading({ message: '正在跳转华润BLT...', forbidClick: true, duration: 0 });
+        const res = await getHuarunBltLoginUrl();
+        this.$toast.clear();
+        console.log('华润BLT响应:', res);
+        if (res.code === 200 && res.data && res.data.h5Url) {
+          window.location.href = res.data.h5Url;
+        } else {
+          this.$toast.fail(res.msg || '获取登录链接失败');
+        }
+      } catch (error) {
+        console.error('华润BLT跳转失败:', error);
+        this.$toast.clear();
+        this.$toast.fail('跳转失败，请重试');
+      } finally {
+        this.isGettingLocation = false;
+      }
+    },
+
+    // 跳转到京客隆（同物美：直接卡支付）
+    async goToJingkelong() {
+      if (this.isGettingLocation) return;
+      this.isGettingLocation = true;
+      try {
+        this.$toast.loading({ message: '正在跳转京客隆...', forbidClick: true, duration: 0 });
+        const res = await getJingkelongLoginUrl();
+        this.$toast.clear();
+        console.log('京客隆响应:', res);
+        if (res.code === 200 && res.data && res.data.h5Url) {
+          window.location.href = res.data.h5Url;
+        } else {
+          this.$toast.fail(res.msg || '获取登录链接失败');
+        }
+      } catch (error) {
+        console.error('京客隆跳转失败:', error);
+        this.$toast.clear();
+        this.$toast.fail('跳转失败，请重试');
+      } finally {
+        this.isGettingLocation = false;
+      }
+    },
     async fetchData() {
       try {
         const res = await getOnlineBrand()
@@ -114,10 +186,19 @@ export default {
     handleItemClick(item) {
       console.log("点击了卡片，ID:", item.id, "名称:", item.title);
       const id = Number(item.id);
-      if (id === 118 || id === 119 || id ===120 ) {
-        this.$toast('测试中~');
-        return
-      }
+      // if (id === 118 || id === 119 || id === 120) {
+      //   this.$toast('测试中~');      
+      //   // 点击了卡片，ID: 119 名称: 华润BLT
+      //   // 点击了卡片，ID: 118 名称: 华润OLE
+      //   // 点击了卡片，ID: 120 名称: 京客隆
+      //   return
+      // }
+      if (id == 118) { return this.goToHuarunOle() }   // 华润OLE
+
+      if (id == 119) { return this.goToHuarunBlt() }   // 华润BLT
+
+      if (id == 120) { return this.goToJingkelong() }  // 京客隆
+
       // 如果后台配置了自定义跳转链接，优先走链接
       if (item.url && item.url !== '#' && item.url !== '1') {
         if (item.url.startsWith('/')) {
