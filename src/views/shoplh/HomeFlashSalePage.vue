@@ -70,7 +70,7 @@
                 <div class="price-line">
                   <span class="symbol">¥</span>
                   <span class="price">{{ item.sell_price }}</span>
-                  <span class="old-price"><span style="font-size: 10px;font-weight: bold;">¥</span>{{ item.market_price }}</span>
+                  <!-- <span class="old-price"><span style="font-size: 10px;font-weight: bold;">¥</span>{{ parseFloat(item.market_price * 1.2 ).toFixed(2)}} </span> -->
                 </div>
               </div>
               <div class="lightning-btn" @click="goToDetail(item)">抢</div>

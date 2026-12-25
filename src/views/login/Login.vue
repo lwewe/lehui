@@ -138,7 +138,7 @@ export default {
       }).then(res => {
         if (res.data != undefined) {
           if (res.code == 200) {
-            this.$toast(res.data)
+            this.$toast(res.msg)
           } else {
             this.$toast(res.msg)
           }
