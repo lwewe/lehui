@@ -91,6 +91,7 @@ import DirectChargenew from "@/views/shoplh/DirectChargenew.vue";
 import ServiceNew from "@/views/shoplh/ServiceNew.vue";
 import StoreNew from "@/views/shoplh/StoreNew.vue";
 import StoreNewhm from "@/views/shoplh/StoreNewHm.vue";
+import StoreNewhm1 from "@/views/shoplh/StoreNewHm1.vue";
 
 
 
@@ -640,7 +641,16 @@ const routes = [
         path: '/StoreNewhm',
         component: StoreNewhm,
         meta: {
-            title: '服务',
+            title: '盒马',
+            // keepAlive: true
+        }
+    },
+
+    {
+        path: '/StoreNewhm1',
+        component: StoreNewhm1,
+        meta: {
+            title: '盒马',
             // keepAlive: true
         }
     },

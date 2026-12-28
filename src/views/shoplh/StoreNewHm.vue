@@ -1,10 +1,9 @@
 <template>
-  <div class="bghm">
-
-    <img src="http://lh.bjyxfl.com/webIndex/imgs/hm-1.png" alt="" @click="handleItemClick(17)" style="    object-fit: cover;
-    width: 100%;
-">
-
+   <div class="bghm">
+    <img v-if="!showSecondImg" src="http://lh.bjyxfl.com/webIndex/imgs/hm-1.png" alt=""
+      @click="showSecondImg = true" style="object-fit: cover; width: 100%;">
+    <img v-else src="http://lh.bjyxfl.com/webIndex/imgs/hm.jpg" alt=""
+      @click="handleItemClick(17)" style="object-fit: cover; width: 100%;">
   </div>
 </template>
 
@@ -38,6 +37,7 @@ import { getHemaLoginUrlshangcheng } from "@/api/hemashangcheng";
 export default {
   data() {
     return {
+          showSecondImg: false,
       topImg: '',
       onlineMallList: [],
       payCodeList: [],
@@ -433,6 +433,14 @@ export default {
 </script>
 
 <style scoped lang="less">
+.bghm {
+  background-color: #0079e7;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 /* 样式不变 */
 .bg {
   background-color: #85AAE3;

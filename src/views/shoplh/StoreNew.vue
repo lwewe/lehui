@@ -185,6 +185,7 @@ export default {
     // 🔥 核心跳转路由：根据 id 和 title 匹配免密登录
     handleItemClick(item) {
       console.log("点击了卡片，ID:", item.id, "名称:", item.title);
+      // return false
       const id = Number(item.id);
       // if (id === 118 || id === 119 || id === 120) {
       //   this.$toast('测试中~');      
@@ -193,6 +194,7 @@ export default {
       //   // 点击了卡片，ID: 120 名称: 京客隆
       //   return
       // }
+      if (id == 122) { this.$router.push('/StoreNewhm1'); return  }
       if (id == 118) { return this.goToHuarunOle() }   // 华润OLE
 
       if (id == 119) { return this.goToHuarunBlt() }   // 华润BLT
