@@ -199,7 +199,7 @@
 <script>
   import   { calculatePrice } from '@/utils/price'
 import { getCurrentInstance } from 'vue';
-import ReturnBack from '@/components/ReturnBack.vue';
+import ReturnBack from '../senic/ReturnBack.vue';
 import { scenicgetList, scenicViewer, scenicAddviewer, scenicShowviewer, scenicediTviewer, scenicdelviewer, findFilloutProfile } from "@/api/city";
 export default {
   name: 'FilmTicketOrder',
@@ -208,13 +208,13 @@ export default {
   },
   data() {
     return {
-      dpback: require('@/assets/menpiao/dpback.png'),
-      jqmpx: require('@/assets/menpiao/jqmpx.png'),
-      mores: require('@/assets/menpiao/genduo.png'),
-      jia: require('@/assets/menpiao/jia.png'),
-      jian: require('@/assets/menpiao/jian.png'),
-      del: require('@/assets/menpiao/del.png'),
-      xiugai: require('@/assets/menpiao/xiugai.png'),
+      dpback: require('../senic/jingqu/dpback.png'),
+      jqmpx: require('../senic/jingqu/jqmpx.png'),
+      mores: require('../senic/jingqu/genduo.png'),
+      jia: require('../senic/jingqu/jia.png'),
+      jian: require('../senic/jingqu//jian.png'),
+      del: require('../senic/jingqu/del.png'),
+      xiugai: require('../senic/jingqu/xiugai.png'),
       imgUrl: '/img', // 根据实际配置调整
       showPopup: false,
 

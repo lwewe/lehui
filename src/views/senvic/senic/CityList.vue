@@ -104,7 +104,7 @@ export default {
       }
       this.timer = setTimeout(() => {
         this.getCity(e)
-        // console.log("ppppppppp")
+        
         this.timer = undefined;
       }, 1000)
     },
@@ -158,13 +158,7 @@ export default {
       sessionStorage.setItem("cityName", item.name)
       sessionStorage.setItem("cityId2", item.id)
       sessionStorage.setItem("lately", JSON.stringify(this.lately))
-      // this.$router.options.routes.forEach(item => {
-      //   if (item.meta) {
-      //     if (item.meta.keep) {
-      //       item.meta.keepAlive = false
-      //     }
-      //   }
-      // })
+      
       this.$router.go(-1)
     },
     goindex() {
@@ -187,9 +181,7 @@ export default {
 </script>
 
 <style scoped lang="less">
-// html {
-//   scroll-behavior: smooth;
-// }
+
 .font13 {
   font-size: 13px;
 }

@@ -7,10 +7,10 @@
     <div class="title">{{ isSet ? '修改支付密码' : '设置支付密码' }}</div>
 
     <!-- 已设置过密码，必须输入旧密码  v-if="isSet"-->
-    <div class="input-box" v-if="isSet">
+    <!-- <div class="input-box" v-if="isSet">
       <div class="label">原支付密码</div>
       <input type="password" maxlength="6" inputmode="numeric" v-model="old_pwd" placeholder="请输入原6位支付密码" />
-    </div>
+    </div> -->
 
     <!-- 新密码 -->
     <div class="input-box">
@@ -63,10 +63,10 @@ export default {
     // 提交
     submit() {
       // 1. 修改场景：先校验原密码
-      if (this.isSet && (!this.old_pwd || this.old_pwd.length != 6)) {
-        this.$toast("请输入6位原支付密码")
-        return
-      }
+      // if (this.isSet && (!this.old_pwd || this.old_pwd.length != 6)) {
+      //   this.$toast("请输入6位原支付密码")
+      //   return
+      // }
       // 2. 新密码格式：6位数字
       if (!/^\d{6}$/.test(this.pay_pwd)) {
         this.$toast("请输入6位数字新支付密码")

@@ -122,8 +122,8 @@ export default {
       
       showQrCode: false,
       qrcode: '',
-      imgs: require('@/assets/menpiao/ww.png'),
-      imgicon: require('@/assets/menpiao/lvdd.png'),
+      imgs: require('../senic/jingqu/ww.png'),
+      imgicon: require('../senic/jingqu/lvdd.png'),
       // orderDetail: [],
       order: {},
       ordertime: "",
@@ -397,7 +397,7 @@ maskIdCard(idCard) {
   font-size: 14px;
   min-height: 100vh;
   box-sizing: border-box;
-  background: #f7f7f7 url(../../assets/menpiao/dpback.png) top no-repeat;
+  background: #f7f7f7 url(../senic/jingqu/dpback.png) top no-repeat;
 }
 
 .footer {

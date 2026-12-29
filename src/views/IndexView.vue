@@ -89,18 +89,24 @@
 
       </div>
       <!--      甄选-->
+      <!-- <div v-if="gonggao" style="margin-top: 5px" @click="toNext('/notification')">
+        <van-notice-bar :text="gonggao" left-icon="volume-o" />
+      </div> -->
+
+      <!-- gundont -->
 
       <!-- 222 -->
       <div class="addbg2">
 
 
         <!--      限时抢购 @click="HomeFlashSalePage()"addff-->
-        <div class="card-header"  style="margin-bottom: 0;border-radius: 10px 10px 0 0;">
+        <div class="card-header" style="margin-bottom: 0;border-radius: 10px 10px 0 0;">
           <span style="display: flex; align-items: center;">
 
             <span class="title title1">生活服务 <span style="font-size: 12px;"> | 解锁生活新方式</span></span>
           </span>
-          <span class="sub" @click="goToFour()">查看更多 <img src="../assets/idjt.png" style="width: 10px;height: 10px;"> </span>
+          <span class="sub" @click="goToFour()">查看更多 <img src="../assets/idjt.png" style="width: 10px;height: 10px;">
+          </span>
         </div>
         <div class="bgfff pd10   mb10" style=" border-radius: 0 0 10px 10px;   background:#E9F3FC;">
 
@@ -449,7 +455,7 @@ export default {
   },
   data() {
     return {
-
+      gonggao: '元旦假期发货安排如下：1. 自营实物商品以及礼包覆盖商品2026年12月31日上午10点起陆续停止发货，2027年1月4日起陆续恢复发货;2. 商品元旦期间可正常下单，元旦后陆续发出;3. 生日蛋糕商品不同品牌的停止发货时间不同，具体以实际下单可选日期为准;电子券、直充、点餐可正常下单;',
       currentImgTab: 0, // 默认选中第0个（电影频道）
       imgTabs: [],
       flIndex: [],
@@ -514,7 +520,7 @@ export default {
       support_farmers: '',
       isTab: false,
       // isShow: true,
-      gonggao: "",
+
       brandPick: '',
       hasLoaded: false,
       zoneData: [],        // 存放 zoneList 返回的全部专区列表
@@ -1910,16 +1916,16 @@ export default {
       this.currentSortPage = pageIndex
     },
     goToFour(index, item) {
-    
- 
-     sessionStorage.setItem('fromClassification', 'true');
+
+
+      sessionStorage.setItem('fromClassification', 'true');
       this.$router.push({
         path: "/productList",
-        query: { shop_cate_id:18, t: Date.now() } // query 里现在是 shop_cate_id
+        query: { shop_cate_id: 18, t: Date.now() } // query 里现在是 shop_cate_id
       });
 
-    
-    return false
+
+      return false
       console.log(item)
 
       let pid = '';
@@ -2501,29 +2507,35 @@ export default {
       }).catch(err => console.error('getIndex 失败:', err))
     },
     // 跳转到团油（同锅圈：跳收银台，卡+微信）
-async goToTuanyou() {
-    if (this.isGettingLocation) return;
-    this.isGettingLocation = true;
-    try {
+    async goToTuanyou() {
+      if (this.isGettingLocation) return;
+      this.isGettingLocation = true;
+      try {
         this.$toast.loading({ message: '正在跳转团油...', forbidClick: true, duration: 0 });
         const res = await getTuanyouLoginUrl();
         this.$toast.clear();
         console.log('团油响应:', res);
         if (res.code === 200 && res.data && res.data.h5Url) {
-            window.location.href = res.data.h5Url;
+          window.location.href = res.data.h5Url;
         } else {
-            this.$toast.fail(res.msg || '获取登录链接失败');
+          this.$toast.fail(res.msg || '获取登录链接失败');
         }
-    } catch (error) {
+      } catch (error) {
         console.error('团油跳转失败:', error);
         this.$toast.clear();
         this.$toast.fail('跳转失败，请重试');
-    } finally {
+      } finally {
         this.isGettingLocation = false;
-    }
-},
+      }
+    },
     handleMultiCategoryClick(item) {
       console.log(item)
+
+      if (item.id === 121) {//jiguq
+        this.$toast('马上上线 敬请期待')
+        // this.$router.push({ path: '/sencIndexView' })
+        return false
+      }
       if (item.id === 117) {
         return this.goToTuanyou()
         //this.$toast('测试中~');
@@ -3546,12 +3558,14 @@ async goToTuanyou() {
   // background: linear-gradient(181deg, rgba(247, 254, 254, 0.8) 0%, #F2FDFD 100%);
 
 }
+
 .card-header .title.title1 {
- width: 210px;
+  width: 210px;
   background: url(../assets/b-33.png) no-repeat;
-   background-size: cover;
+  background-size: cover;
 
 }
+
 .card-header .sub {
   color: #304CA3;
   font-size: 11px;

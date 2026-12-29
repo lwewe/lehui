@@ -1,6 +1,8 @@
 import filmRoutes from './lehuifilmrouter'
 import performRoutes from './lehuiyanchurouter'
 import cakeRoutes from './lehuicake'
+// import sencRoutes from './lehuisenicrouter'
+
 
 import Vue from 'vue'
 import Router from 'vue-router'
@@ -1104,6 +1106,7 @@ const routes = [
     ...filmRoutes,
     ...performRoutes,
     ...cakeRoutes,
+    // ...sencRoutes,
 ]
 
 const router = new Router({

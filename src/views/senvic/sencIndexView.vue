@@ -12,7 +12,7 @@
             @clear="searchtext = ''" placeholder="请输入景点名称" style="padding: 0;" />
         </div>
         <div class="headerright" @click="orders">
-          <img style="width:16px;" src="../assets/menpiao/dan.png" alt="">
+          <img style="width:16px;" src="../senvic/senic/jingqu/dan.png" alt="">
           <span class="orders">订单</span>
         </div>
       </div>
@@ -137,9 +137,10 @@
 import { calculatePrice } from '@/utils/price'
 import BMap from "BMap"
 import wx from "weixin-js-sdk";
+//lehuisenic.js
 import { getLocations } from "@/api/locality/login";
-import City from "@/components/City.vue";
-import EnterLoging from "@/components/EnterLoging";
+import City from "../senvic/senic/City.vue";
+import EnterLoging from "../senvic/senic/EnterLoging";
 import { getAccessToken } from "@/api/newFilm";
 import { vanLoading, vanSearch } from 'vant';
 import 'vant/lib/index.css';
@@ -162,7 +163,7 @@ export default {
 
 
       loads: true,
-      pullimg: require('@/assets/menpiao/pull.png'),
+      pullimg: require('../senvic/senic/jingqu/pull.png'),
       tagFlg: '',
       // 所有数据
       dataList: '',
@@ -260,6 +261,7 @@ export default {
     }
   },
   created() {
+    alert(9)
     this.city = sessionStorage.getItem("cityName");
 
     this.token = localStorage.getItem("token");
@@ -298,17 +300,10 @@ export default {
   },
   mounted() {
 
-    // this.scenicGetist();
-    // window.addEventListener('scroll', this.handleScroll);
-    // 初始化显示前10条数据
-    // this.loadInitialData();
-
+       alert(9)
     window.addEventListener('scroll', this.handleScroll);
 
-    // 初始加载数据
-    // if (this.city) {
-    //   this.scenicGetist();
-    // }
+     
 
   },
   // 添加activated和deactivated生命周期钩子
@@ -588,7 +583,7 @@ export default {
     },
 
     orders() {
-      this.$router.push("/personCenter")
+      this.$router.push("/orderInfo")
     },
     poiName(e) {
 
@@ -1045,7 +1040,7 @@ export default {
 }
 
 .indexCenter {
-  background: url(../assets/menpiao/topbg.png);
+  background: url(../senvic/senic/jingqu/topbg.png);
   z-index: 2;
   padding: 0;
   height: 104px;

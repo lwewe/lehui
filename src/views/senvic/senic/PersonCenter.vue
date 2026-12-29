@@ -33,8 +33,8 @@
   </div>
 </template>
 <script>
-import OrderList from "@/components/OrderList.vue";
-import NavigationTab from "@/components/NavigationTab.vue";
+import OrderList from "../senic/OrderList.vue";
+import NavigationTab from "../senic/NavigationTab.vue";
 import { changeAvatar, getUserInfo } from "@/api/locality/login";
 import { getOrderList } from "@/api/locality/order";
 // 获取客服
@@ -47,7 +47,7 @@ export default {
   data() {
     return {
       loading: false,
-      noOrder: require("@/assets/menpiao/no.png"),
+      noOrder: require("../senic/jingqu/no.png"),
       active: 0, loadingflag: false,
       orderList: [],
       phone: "",
@@ -55,27 +55,28 @@ export default {
         {
           class: "daifukuan",
           id: 1,
-          icon: require("../../assets/mine/dfk.png"),
+          icon: require("../senic/jingqu/dfk.png"),
           text: "待付款",
           type: null
         },
         {
           class: "daishiyong",
           id: 2,
-          icon: require("../../assets/mine/dsy.png"),
+          
+          icon: require("../senic/jingqu/dsy.png"),
           text: "待使用",
           type: null
         },
         {
           class: "wancheng",
           id: 3,
-          icon: require("../../assets/mine/dpj.png"),
+          icon: require("../senic/jingqu/dpj.png"),
           text: "已完成"
         },
         {
           class: "tuikuan",
           id: 4,
-          icon: require("../../assets/mine/sh.png"),
+          icon: require("../senic/jingqu/sh.png"),
           text: "退款售后"
         },
       ],
@@ -83,14 +84,14 @@ export default {
         {
           class: "payment",
           id: 1,
-          icon: require("../../assets/mine/zfmm.png"),
+          icon: require("../senic/jingqu/zfmm.png"),
           text: "支付密码",
           path: "/payPassword"
         },
         {
           class: "quit",
           id: 2,
-          icon: require("../../assets/mine/tc.png"),
+          icon: require("../senic/jingqu/tc.png"),
           text: "退出登录"
         },
       ],

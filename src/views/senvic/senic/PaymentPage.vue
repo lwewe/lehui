@@ -42,7 +42,7 @@ import moment from 'moment';
 import 'moment/locale/zh-cn';
 import { filmPaySuccess, filmWxpay, jsordershow, unlockseat } from "@/api/locality/order";
 import { getcardList, getopenid, pay_date, toflkpay, scenicpaysuccess } from "@/api/locality/card";
-import Payment from "@/components/Payment.vue";
+import Payment from '../senic/Payment.vue';
 import {
   getMoviecard,
   getMovieflkpay,

@@ -365,8 +365,8 @@ moment.locale('zh-cn');
 export default {
   data() {
     return {
-      mores: require('@/assets/menpiao/genduo.png'),
-      Areas: require('@/assets/menpiao/xing.png'),
+      mores: require('../senic/jingqu/genduo.png'),
+      Areas: require('../senic/jingqu/xing.png'),
       // 添加弹层加载状态
       loadingPopup: false,
       // 添加全局加载提示
