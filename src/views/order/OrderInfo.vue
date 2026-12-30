@@ -89,7 +89,7 @@
 
               </div>
               <div class="product-item" v-for="(goods, gIndex) in getSubItems(item)" :key="gIndex">
-                <template v-if="![15, 16, 12, 19, 20,25].includes(Number(item.platform))">
+                <template v-if="![15, 16, 12, 19, 20, 25].includes(Number(item.platform))">
 
                   <img v-if="goods.img" :src="goods.img" class="product-img" style="object-fit: cover;" />
 
@@ -243,7 +243,7 @@
                 </template>
                 <template v-else-if="item.status === 7 || item.status === 'used'">
 
-                  <button class="btn" v-if="![17, 18].includes(Number(item.platform))"
+                  <button class="btn" v-if="![17, 18,25].includes(Number(item.platform))"
                     @click.stop="handleAction('viewDetail', item, $event)">查看详情</button>
                   <button class="btn" v-if="[17, 18].includes(Number(item.platform))"
                     @click.stop="handleActiondy('viewDetail', item, $event)">查看详情</button>
@@ -975,6 +975,8 @@ export default {
 
         // 2. 普通单去支付
         const platform = Number(item.platform);
+
+
         if (platform === 12 || item.biz === 'tuhu') {
           const goods = this.getSubItems(item)[0] || {};
           this.$router.push({

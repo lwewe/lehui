@@ -134,11 +134,13 @@
 </template>
 
 <script>
+
+import VConsole from 'vconsole';
 import { calculatePrice } from '@/utils/price'
 import BMap from "BMap"
 import wx from "weixin-js-sdk";
 //lehuisenic.js
-  import { getLocations } from "@/api/mine";
+  // import { getLocations } from "@/api/login";
 import City from "../senvic/senic/City.vue";
 import EnterLoging from "../senvic/senic/EnterLoging";
 
@@ -264,11 +266,11 @@ export default {
     }
   },
   created() {
-   
+   this.vConsole = new VConsole()
     this.city = sessionStorage.getItem("cityName");
 
     this.token = localStorage.getItem("token");
-    this.getLocation1();
+    // this.getLocation1();
     setTimeout(() => {
       this.loadingflag = false
     }, 2000)
@@ -297,7 +299,8 @@ export default {
     window.removeEventListener('scroll', this.handleScroll);
   },
   destroyed() {
-    // window.removeEventListener('scroll', this.handleScroll, false);
+     // 【新增】离开页面销毁，避免多个页面叠加
+     if (this.vConsole) this.vConsole.destroy()
     window.removeEventListener('scroll', this.handleScroll);
     window.onresize = null;
   },
@@ -397,20 +400,20 @@ export default {
         this.loadInitialData()  // 改为调用初始加载
       });
     },
-    getLocation1() {
-      let purl = /(Android)/i.test(navigator.userAgent) ? location.href.split('#')[0] : window.localStorage.getItem('scanUrl');
-      getLocations({
-        url: purl
-      }).then(res => {
+    // getLocation1() {
+    //   let purl = /(Android)/i.test(navigator.userAgent) ? location.href.split('#')[0] : window.localStorage.getItem('scanUrl');
+    //   getLocations({
+    //     url: purl
+    //   }).then(res => {
 
-        if (res.code == 200) {
-          this.info = res.data
-          this.getSign()
+    //     if (res.code == 200) {
+    //       this.info = res.data
+    //       this.getSign()
 
 
-        }
-      })
-    },
+    //     }
+    //   })
+    // },
     getSign() {
       //请求后端，获取微信签名信息
       let configData = {

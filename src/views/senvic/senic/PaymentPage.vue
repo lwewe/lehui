@@ -49,7 +49,7 @@ import {
   scenicWxPay         // 新增             // scenic/flkpay
 } from "@/api/lehuisenic";
 import Payment from '../senic/Payment.vue';
-
+import VConsole from 'vconsole';
 
 moment.locale('zh-cn');
 export default {
@@ -107,11 +107,12 @@ export default {
     // ///////微信登录
     onBridgeReady(params, order_no) {
       var that = this
-
+ const ts = params.timeStamp || params.timestamp || params.TimeStamp || ''
+  const timeStampStr = String(ts)
       WeixinJSBridge.invoke(
         'getBrandWCPayRequest', {
         "appId": params.appId,  //公众号名称，由商户传入
-        "timeStamp": params.timeStamp, //支付签名时间戳，注意微信jssdk中的所有使用timestamp字段均为小写。但最新版的支付后台生成签名使用的timeStamp字段名需大写其中的S字符
+        "timeStamp": timeStampStr, //支付签名时间戳，注意微信jssdk中的所有使用timestamp字段均为小写。但最新版的支付后台生成签名使用的timeStamp字段名需大写其中的S字符
         "nonceStr": params.nonceStr,  //支付签名随机串，不长于 32 位
         "package": params.package,//统一支付接口返回的prepay_id参数值，提交格式如：prepay_id=\*\*\*）
         "signType": params.signType,  //签名方式，默认为'SHA1'，使用新版支付需传入'MD5'
@@ -332,6 +333,8 @@ export default {
   mounted() {
   },
   created() {
+   this.vConsole = new VConsole()
+
     console.log(this.$route.query)
     this.loadingflag = true
     this.token = localStorage.getItem("token")
@@ -366,7 +369,11 @@ export default {
 
     console.log(this.orderData)
   },
-
+ destroyed() {
+     
+     if (this.vConsole) this.vConsole.destroy()
+   
+  },
   beforeDestroy() {
     clearInterval(this.countdownInterval);
   },
