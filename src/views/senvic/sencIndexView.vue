@@ -134,13 +134,13 @@
 </template>
 
 <script>
-
+import { getWechat } from "@/api/login";
 import VConsole from 'vconsole';
 import { calculatePrice } from '@/utils/price'
 import BMap from "BMap"
 import wx from "weixin-js-sdk";
 //lehuisenic.js
-  // import { getLocations } from "@/api/login";
+// import { getLocations } from "@/api/login";
 import City from "../senvic/senic/City.vue";
 import EnterLoging from "../senvic/senic/EnterLoging";
 
@@ -266,7 +266,7 @@ export default {
     }
   },
   created() {
-   this.vConsole = new VConsole()
+    this.vConsole = new VConsole()
     this.city = sessionStorage.getItem("cityName");
 
     this.token = localStorage.getItem("token");
@@ -285,7 +285,11 @@ export default {
 
     // 微信环境
     if (this.isWeiXin()) {
-      // this.getLocation1();
+      if (!this.city) {
+        this.city = '北京';
+        sessionStorage.setItem("cityName", '北京');
+      }
+      this.getLocation1();
     } else {
       // 非微信环境
       this.createMap2();
@@ -299,17 +303,17 @@ export default {
     window.removeEventListener('scroll', this.handleScroll);
   },
   destroyed() {
-     // 【新增】离开页面销毁，避免多个页面叠加
-     if (this.vConsole) this.vConsole.destroy()
+    // 【新增】离开页面销毁，避免多个页面叠加
+    if (this.vConsole) this.vConsole.destroy()
     window.removeEventListener('scroll', this.handleScroll);
     window.onresize = null;
   },
   mounted() {
 
-     
+
     window.addEventListener('scroll', this.handleScroll);
 
-     
+
 
   },
   // 添加activated和deactivated生命周期钩子
@@ -387,7 +391,7 @@ export default {
         keyword: cityName
       }).then(res => {
         // this.cityList = res.data || [];
-         this.cityList = res.data?.rows || res.data?.list || [];
+        this.cityList = res.data?.rows || res.data?.list || [];
         if (this.cityList.length > 0) {
           this.cityid2 = this.cityList[0].cityid2;
           this.city = sessionStorage.getItem("cityName");
@@ -400,68 +404,104 @@ export default {
         this.loadInitialData()  // 改为调用初始加载
       });
     },
-    // getLocation1() {
-    //   let purl = /(Android)/i.test(navigator.userAgent) ? location.href.split('#')[0] : window.localStorage.getItem('scanUrl');
-    //   getLocations({
-    //     url: purl
-    //   }).then(res => {
+    getLocation1() {
+      let purl = /(Android)/i.test(navigator.userAgent)
+        ? location.href.split('#')[0]
+        : (window.localStorage.getItem('scanUrl') || location.href.split('#')[0]);
 
-    //     if (res.code == 200) {
-    //       this.info = res.data
-    //       this.getSign()
+      getWechat({ url: purl }).then(res => {
+        if (res.code == 200) {
+          this.info = res.data;
+          this.getSign();
+        } else {
+          this.loadInitialData();
+        }
+      }).catch(() => {
+        this.loadInitialData();
+      });
+    },
 
-
-    //     }
-    //   })
-    // },
     getSign() {
-      //请求后端，获取微信签名信息
       let configData = {
         debug: false,
-        appId: this.info.appid, // 必填，公众号的唯一标识
-        timestamp: "" + this.info.time, // 必填，生成签名的时间戳
-        nonceStr: this.info.nonceStr, // 必填，生成签名的随机串
-        signature: this.info.signature,// 必填，签名
+        appId: this.info.appId,
+        timestamp: "" + this.info.timestamp,
+        nonceStr: this.info.nonceStr,
+        signature: this.info.signature,
         jsApiList: ['getLocation']
-      }
+      };
       wx.config(configData);
-      wx.ready((res1) => {
+      wx.ready(() => {
         this.dmSort = 2;
         wx.getLocation({
           type: 'wgs84',
           success: (res) => {
             this.longitude = res.longitude;
             this.latitude = res.latitude;
-
-
             this.longitude1 = res.longitude;
             this.latitude1 = res.latitude;
-
-
-            localStorage.setItem("longitude", res.longitude)
-            localStorage.setItem("latitude", res.latitude)
-
-            //  sessionStorage.setItem("longitude", res.longitude);
-            //   sessionStorage.setItem("latitude", res.latitude);
-
-
-            // 添加这行：设置默认按距离排序
-            // 确保排序方式已设置
-            if (!this.dmSort) {
-              this.dmSort = 2;
-            }
-
-            this.loadInitialData();  // 改为调用初始加载
-
-          }, fail: () => {
-
-            this.createMap2()
+            localStorage.setItem("longitude", res.longitude);
+            localStorage.setItem("latitude", res.latitude);
+            if (!this.dmSort) this.dmSort = 2;
+            this.loadInitialData();
+          },
+          fail: () => {
+            this.createMap2();
           }
         });
       });
-      wx.error(function (res) {
+      wx.error(() => {
+        this.loadInitialData();
       });
     },
+    // getSign() {
+    //   //请求后端，获取微信签名信息
+    //   let configData = {
+    //     debug: false,
+    //     appId: this.info.appid, // 必填，公众号的唯一标识
+    //     timestamp: "" + this.info.time, // 必填，生成签名的时间戳
+    //     nonceStr: this.info.nonceStr, // 必填，生成签名的随机串
+    //     signature: this.info.signature,// 必填，签名
+    //     jsApiList: ['getLocation']
+    //   }
+    //   wx.config(configData);
+    //   wx.ready((res1) => {
+    //     this.dmSort = 2;
+    //     wx.getLocation({
+    //       type: 'wgs84',
+    //       success: (res) => {
+    //         this.longitude = res.longitude;
+    //         this.latitude = res.latitude;
+
+
+    //         this.longitude1 = res.longitude;
+    //         this.latitude1 = res.latitude;
+
+
+    //         localStorage.setItem("longitude", res.longitude)
+    //         localStorage.setItem("latitude", res.latitude)
+
+    //         //  sessionStorage.setItem("longitude", res.longitude);
+    //         //   sessionStorage.setItem("latitude", res.latitude);
+
+
+    //         // 添加这行：设置默认按距离排序
+    //         // 确保排序方式已设置
+    //         if (!this.dmSort) {
+    //           this.dmSort = 2;
+    //         }
+
+    //         this.loadInitialData();  // 改为调用初始加载
+
+    //       }, fail: () => {
+
+    //         this.createMap2()
+    //       }
+    //     });
+    //   });
+    //   wx.error(function (res) {
+    //   });
+    // },
     createMap2() {
 
       var _this = this
@@ -692,7 +732,7 @@ export default {
         newlo = this.longitude;
         newla = this.latitude;
       }
-  
+
       let listdata = {
         pageNo: pageno,
         pageSize: this.pageSize,
@@ -1098,4 +1138,5 @@ export default {
 //       height: 95px;
 //     }
 //   }
-// }</style>
+// }
+</style>
