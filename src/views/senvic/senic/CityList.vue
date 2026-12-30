@@ -46,10 +46,10 @@
   <!-- 城市列表 -->
   <div class="list" v-if="cityList.length>0">
     <div class="wordtitleBox" v-for="(item,index) in cityList" :key="index">
-      <div class="wordtitle" :id="item.pinyin.charAt(0)"
+      <!-- <div class="wordtitle" :id="item.pinyin.charAt(0)"
            v-if="index === 0 || item.pinyin.charAt(0) != cityList[index - 1].pinyin.charAt(0)">{{
           item.pinyin[0]
-        }}</div>
+        }}</div> -->
       <div  class="cityoneBox">
         <div class="cityone" @click="editCity(item)">{{ item.name }}</div>
       </div>
@@ -74,8 +74,7 @@ import 'moment/locale/zh-cn';
 
 moment.locale('zh-cn');
 //调用城市列表接口
-import {getCityList, getHotCityList} from "@/api/city";
-import {getCitiesList} from "@/api/newFilm";
+import { getTravelAreaList } from "@/api/lehuisenic";
 
 export default {
   data() {
@@ -114,13 +113,18 @@ export default {
     },
     //获取城市列表
     getCity(keyword = "") {
-      getCityList({
-        keyword
-      }).then(res => {
-        if (res.code == 200) {
-          this.cityList = res.data || []
-        }
-      })
+      getTravelAreaList({ keyword }).then(res => {
+        if (res.code != 200) return;
+        const rows = res.data?.rows || [];
+        this.cityList = rows.map(r => ({
+          id: String(r.cityId),
+          cityid1: String(r.cityId),
+          cityid2: String(r.cityId),
+          name: r.cityName,
+          pinyin: r.cityName,          // 无拼音，兜底用城市名，模板不崩
+          areaType: r.cityExtra?.areaType
+        }));
+      }).catch(err => console.error("获取城市失败:", err));
     },
     getHotCity() {
       getHotCityList().then(res => {

@@ -73,7 +73,7 @@ export default {
   methods: {
     toBind(){
       // this.$router.push("/securitycards")
-      window.location.href = this.$store.state.base + "/securitycards?token="+localStorage.getItem("token")+"&cityName="+sessionStorage.getItem("cityName")
+      window.location.href = this.$store.state.base + "/bindingCard?token="+localStorage.getItem("token")+"&cityName="+sessionStorage.getItem("cityName")
     },
     chooseCard(item, index) {
       let ind = this.result.includes(item.id);

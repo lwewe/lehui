@@ -196,16 +196,21 @@
   </div>
 </template>
 
-<script>
-  import   { calculatePrice } from '@/utils/price'
-import { getCurrentInstance } from 'vue';
+ <script>
+import { calculatePrice } from '@/utils/price'
 import ReturnBack from '../senic/ReturnBack.vue';
-import { scenicgetList, scenicViewer, scenicAddviewer, scenicShowviewer, scenicediTviewer, scenicdelviewer, findFilloutProfile } from "@/api/city";
+import {
+  getProductDetail as apiGetProductDetail,
+  getViewerList,
+  addViewer,
+  editViewer,
+  delViewer,
+  findFilloutProfile
+} from "@/api/lehuisenic";
+
 export default {
   name: 'FilmTicketOrder',
-  components: {
-    ReturnBack
-  },
+  components: { ReturnBack },
   data() {
     return {
       dpback: require('../senic/jingqu/dpback.png'),
@@ -215,208 +220,131 @@ export default {
       jian: require('../senic/jingqu//jian.png'),
       del: require('../senic/jingqu/del.png'),
       xiugai: require('../senic/jingqu/xiugai.png'),
-      imgUrl: '/img', // 根据实际配置调整
+      imgUrl: '/img',
       showPopup: false,
 
-      // 影院信息
-      cinemaInfo: {
-        name: '生态园景区',
-        address: '北京市朝阳区建国路93号万达广场'
-      },
-
-      // 电影信息
-      filmInfo: {
-        name: '',
-        duration: '',
-        language: '',
-        type: ''
-      },
-
-      // 票务信息
+      cinemaInfo: { name: '生态园景区', address: '北京市朝阳区建国路93号万达广场' },
+      filmInfo: { name: '', duration: '', language: '', type: '' },
       selectedDate: '2024-12-25',
-      selectedSession: {
-        time: '',
-        hall: '',
-        price: 89
-      },
+      selectedSession: { time: '', hall: '', price: 89 },
 
       ticketPrice: 0,
       quantity: 1,
       maxQuantity: 3,
       contactPhone: '',
-      productDetail: '', packageID: '',
-      // 游客信息
-      visitorList: [
-
-      ],
+      productDetail: '',
+      packageID: '',
+      visitorList: [],
       selectedVisitors: [],
 
-      // 弹窗相关
       popupType: '',
-      newVisitor: {
-        name: '',
-        idCard: '',
-        phone: ''
-      },
+      newVisitor: { name: '', idCard: '', phone: '' },
       editingVisitorId: null,
-      poiName: "", productId: "", resourceName: "", dateItem: {}, token: '', packageID: "", resourceIDs: '',
+      poiName: "",
+      productId: "",
+      resourceName: "",
+      dateItem: {},
+      token: '',
+      resourceIDs: '',
       codes: '',
       filloutProfile: {},
-               
-        piaotype:'',id:''
+      piaotype: '',
+      id: ''
     }
   },
   computed: {
-    // totalPrice() {
-    //   return (this.ticketPrice || calculatePrice(this.productDetail.salePrice) ) * this.quantity;
-    // }
     totalPrice() {
-    // 计算增加10%后的单价
-    let singlePrice = 0;
-    if (this.ticketPrice) {
-      
-      singlePrice = this.ticketPrice;
-    } else if (this.productDetail.salePrice) {
-       
-      singlePrice = calculatePrice(this.productDetail.salePrice);
+      let singlePrice = 0;
+      if (this.ticketPrice) {
+        singlePrice = this.ticketPrice;
+      } else if (this.productDetail.salePrice) {
+        singlePrice = calculatePrice(this.productDetail.salePrice);
+      }
+      return (parseFloat(singlePrice) * this.quantity).toFixed(2);
     }
-    
-    // 计算总价
-    return (parseFloat(singlePrice) * this.quantity).toFixed(2);
-  }
   },
   mounted() {
-
     this.token = localStorage.getItem("token")
     if (this.token) {
-      // 获取已保存的游客信息
       this.getVisitorList();
     } else {
       this.$toast("请先登录");
-      // 可以跳转到登录页
-      // this.$router.push('/login');
     }
-    console.log(this.token)
-    // 从路由参数获取电影信息
+
     const routeParams = this.$route.query;
-    console.log(routeParams)
-    if (routeParams.filmName) {
-      this.filmInfo.name = routeParams.filmName;
-    }
-    if (routeParams.cinemaName) {
-      this.cinemaInfo.name = routeParams.cinemaName;
-    }
-    if (routeParams.sessionTime) {
-      this.selectedSession.time = routeParams.sessionTime;
-    }
+    if (routeParams.filmName) this.filmInfo.name = routeParams.filmName;
+    if (routeParams.cinemaName) this.cinemaInfo.name = routeParams.cinemaName;
+    if (routeParams.sessionTime) this.selectedSession.time = routeParams.sessionTime;
+
     this.resourceIDs = routeParams.resourceID;
     this.packageID = routeParams.packageID;
-    console.log(routeParams.price)
-    console.log(routeParams.dateItem.salePrice)
+
     if (routeParams.dateItem) {
       this.dateItem = routeParams.dateItem;
-
-      const originalPrice = this.dateItem.marketPrice ? this.dateItem.marketPrice : this.dateItem.salePrice;
-     this.ticketPrice = routeParams.price; 
-      // this.ticketPrice = this.dateItem.marketPrice ? this.dateItem.marketPrice : this.dateItem.salePrice;
-      this.getFullPrice()
+      this.ticketPrice = routeParams.price;
+      this.getFullPrice();
     }
     this.dates = routeParams.date;
-    this.dateItem = routeParams.dateItem;
     this.productId = routeParams.productId;
     this.poiName = routeParams.poiName;
-
-    	this.id = routeParams.id;
-
-    if (routeParams.dateItem) {
-      this.dateItem = (routeParams.dateItem)
-    }
+    this.id = routeParams.id;
     this.resourceName = routeParams.resourceName;
-
-    this.maxQuantity = routeParams.maxQuantity
+    this.maxQuantity = routeParams.maxQuantity;
 
     this.getProductDetail();
-
-
   },
   methods: {
-    // 获取单价（已增加10%）
-  getSinglePrice() {
-    if (this.ticketPrice) {
-      return this.ticketPrice;
-    } else if (this.productDetail.salePrice) {
-      return calculatePrice(this.productDetail.salePrice);
-    }
-    return '0.00';
-  },
-  
-  // 计算总价
-  calculateTotal() {
-    const singlePrice = parseFloat(this.getSinglePrice());
-    return (singlePrice * this.quantity).toFixed(2);
-  },
-     // 获取显示价格（已修改为增加10%）
+    getSinglePrice() {
+      if (this.ticketPrice) return this.ticketPrice;
+      if (this.productDetail.salePrice) return calculatePrice(this.productDetail.salePrice);
+      return '0.00';
+    },
+    calculateTotal() {
+      const singlePrice = parseFloat(this.getSinglePrice());
+      return (singlePrice * this.quantity).toFixed(2);
+    },
     calculatePrice(price) {
-      // 调用导入的工具函数
       return calculatePrice(price);
     },
-    // 获取游客列表
-    // findFilloutProfiles() {
 
-    // },
+    // ✅ 游客列表
     getVisitorList() {
-      scenicViewer({
-        token: this.token,
-      }).then(res => {
+      getViewerList().then(res => {
         if (res.code == 200) {
-          // 格式化游客列表数据
-          this.visitorList = res.data.list.map(item => ({
-            id: item.id || Math.random(), // 如果接口返回id就用，否则生成随机id
+          this.visitorList = (res.data?.list || []).map(item => ({
+            id: item.id,
             name: item.name,
-            idCard: item.num || item.idCard, // 根据接口返回的字段名调整
-            phone: item.phone,
+            idCard: item.num || item.idCard,
+            phone: item.phone
           }));
         }
-      }).catch(error => {
-        console.error("获取游客列表失败:", error);
+      }).catch(err => {
+        console.error("获取游客列表失败:", err);
       });
     },
+
     getFullPrice() {
       this.fullPrice = Number(this.marketPrice) * Number(this.number)
     },
+
+    // ✅ 产品详情
     getProductDetail() {
-      const datalist = {
-        "productIds": this.productId
-      };
-
-      scenicgetList({
-        data: JSON.stringify(datalist),
-        interfaceCode: 'findProductDetail',
-      }).then(res => {
-        console.log(res)
+      apiGetProductDetail({ productIds: this.productId }).then(res => {
         if (res.code == 200) {
-
-          this.productDetail = res.data[0] || {};
-          console.log(this.productDetail.salePrice)
+          this.productDetail = Array.isArray(res.data) ? res.data[0] : (res.data || {});
           this.findFilloutProfiles();
-
-
         }
-      })
+      });
     },
-    // 修改票数
+
     changeQuantity(change) {
       const newQuantity = this.quantity + change;
-
       if (newQuantity < 1) return;
       if (newQuantity > this.maxQuantity) {
         this.$message.error(`每笔订单最多${this.maxQuantity}张`);
         return;
       }
-
       this.quantity = newQuantity;
-
-      // 如果选择的游客多于票数，自动取消选择
       if (this.selectedVisitors.length > this.quantity) {
         const toRemove = this.selectedVisitors.length - this.quantity;
         for (let i = 0; i < toRemove; i++) {
@@ -424,56 +352,41 @@ export default {
           this.toggleVisitor(visitor);
         }
       }
-
       this.findFilloutProfiles();
     },
 
-
-    // 移除游客
+    // ✅ 删除游客
     removeVisitor(visitor, index) {
       this.selectedVisitors.splice(index, 1);
       const visitorListIndex = this.visitorList.findIndex(v => v.id === visitor.id);
       if (visitorListIndex !== -1) {
         this.visitorList.splice(visitorListIndex, 1);
       }
-      scenicdelviewer({
-        token: this.token,
-        id: visitor.id
-      }).then(res => {
+      delViewer({ id: visitor.id }).then(res => {
         if (res.code == 200) {
-
-          this.getVisitorList()
-          // this.$toast(res.data);
+          this.getVisitorList();
         }
       }).catch(error => {
-        console.error("获取游客列表失败:", error);
+        console.error("删除游客失败:", error);
       });
-
-
     },
 
-    // 选择/取消选择游客
     toggleVisitor(visitor) {
       const index = this.visitorList.findIndex(v => v.id === visitor.id);
       if (index === -1) return;
-
       if (visitor.selected) {
-        // 取消选择
         this.visitorList[index].selected = false;
         this.selectedVisitors = this.selectedVisitors.filter(v => v.id !== visitor.id);
       } else {
-        // 检查是否已满
         if (this.selectedVisitors.length >= this.quantity) {
           this.$toast(`只能选择${this.quantity}位游客`);
           return;
         }
-
-        // 选择
         this.visitorList[index].selected = true;
         this.selectedVisitors.push({ ...this.visitorList[index] });
       }
     },
-    // 编辑游客
+
     editVisitor(visitor) {
       this.editingVisitorId = visitor.id;
       this.newVisitor = {
@@ -485,34 +398,24 @@ export default {
       this.showPopup = true;
     },
 
-    // 添加新游客
     addNewVisitor() {
       this.editingVisitorId = null;
-      this.newVisitor = {
-        name: '',
-        idCard: '',
-        phone: ''
-      };
+      this.newVisitor = { name: '', idCard: '', phone: '' };
       this.popupType = 'visitor';
       this.showPopup = true;
     },
 
-    // 保存游客信息
+    // ✅ 保存游客（新增/编辑都换新接口）
     saveVisitor() {
-      // 验证姓名
       if (!this.newVisitor.name.trim()) {
         this.$toast('请输入真实姓名');
         return;
       }
-
-      // 验证身份证
       const idCardReg = /^[1-9]\d{5}(19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{3}[\dXx]$/;
       if (!idCardReg.test(this.newVisitor.idCard)) {
         this.$toast('请输入正确的身份证号码');
         return;
       }
-
-      // 验证手机号
       const phoneReg = /^1[3-9]\d{9}$/;
       if (!phoneReg.test(this.newVisitor.phone)) {
         this.$toast('请输入正确的手机号');
@@ -520,153 +423,77 @@ export default {
       }
 
       if (this.editingVisitorId) {
-        // 编辑现有游客
-        const index = this.visitorList.findIndex(v => v.id === this.editingVisitorId);
-        if (index !== -1) {
-          this.visitorList[index] = {
-            ...this.visitorList[index],
-            name: this.newVisitor.name,
-            idCard: this.newVisitor.idCard,
-            phone: this.newVisitor.phone
-          };
-
-          // 更新已选中的游客
-          const selectedIndex = this.selectedVisitors.findIndex(v => v.id === this.editingVisitorId);
-          if (selectedIndex !== -1) {
-            this.selectedVisitors[selectedIndex] = {
-              ...this.selectedVisitors[selectedIndex],
-              name: this.newVisitor.name,
-              idCard: this.newVisitor.idCard,
-              phone: this.newVisitor.phone
-            };
-          }
-        }
-
-
-        scenicediTviewer({
-          token: this.token,
-          name: this.newVisitor.name,
-          type: 1,
+        // 编辑
+        editViewer({
           id: this.editingVisitorId,
-          num: this.newVisitor.idCard,
-          phone: this.newVisitor.phone
-        }).then(res => {
-          console.log(res)
-          if (res.code == 200) {
-            this.getVisitorList()
-            // this.visitorList.push(newVisitor);
-          }
-        })
-
-
-      } else {
-        // 添加新游客
-        const newId = Math.max(...this.visitorList.map(v => v.id), 0) + 1;
-        const newVisitor = {
-          id: newId,
-          name: this.newVisitor.name,
-          idCard: this.newVisitor.idCard,
-          phone: this.newVisitor.phone,
-          selected: false
-        };
-        scenicAddviewer({
-          token: this.token,
           name: this.newVisitor.name,
           type: 1,
           num: this.newVisitor.idCard,
           phone: this.newVisitor.phone
         }).then(res => {
-          console.log(res)
           if (res.code == 200) {
-            this.visitorList.push(newVisitor);
-
-
+            this.getVisitorList();
           }
-        })
-
+        });
+      } else {
+        // 新增
+        addViewer({
+          name: this.newVisitor.name,
+          type: 1,
+          num: this.newVisitor.idCard,
+          phone: this.newVisitor.phone
+        }).then(res => {
+          if (res.code == 200) {
+            this.getVisitorList();
+          }
+        });
       }
 
       this.closePopup();
-
-
-
-
     },
 
-    // 显示购买须知
     showPurchaseNotice() {
-      // 这里可以显示购买须知弹窗
       this.$message.info('购买须知：请仔细阅读相关条款');
     },
 
-    // 关闭弹窗
     closePopup() {
       this.showPopup = false;
       this.popupType = '';
-      this.newVisitor = {
-        name: '',
-        idCard: '',
-        phone: ''
-      };
+      this.newVisitor = { name: '', idCard: '', phone: '' };
       this.editingVisitorId = null;
     },
+
+    // ✅ 下单前验证
     findFilloutProfiles() {
-      const totalPriceValue = this.totalPrice;
-  
       findFilloutProfile({
-        token: this.token,
-        productId: this.productId,	//是	int	产品id
-        packageId: this.packageID,	//是	int	packageId
-        resourceID: this.resourceIDs,	//是	int	resourceID
-        dateItem: this.dates,//是	date	日期
-        quantity: this.quantity,//	是	num	数量
-        price: totalPriceValue,	//是	float	价格
+        productId: String(this.productId),
+        packageId: String(this.packageID),
+        resourceID: String(this.resourceIDs),
+        dateItem: this.dates,
+        quantity: String(this.quantity),
+        price: String(this.totalPrice)
       }).then(res => {
         if (res.code == 200) {
-          console.log(res)
-          // 跳转到支付页面
-
           this.codes = res.data.code;
           this.filloutProfile = res.data;
-
         } else {
-          this.$toast(res.msg)
+          this.$toast(res.msg);
         }
       }).catch(error => {
-        this.$toast(error)
+        this.$toast(error);
       });
     },
-    // 提交订单
+
     submitOrder() {
       if (this.selectedVisitors.length !== this.quantity) {
-        // this.$toast("暂无数据");
         this.$toast(`请选择${this.quantity}位观影人`);
         return;
       }
-      // 验证联系人手机号
       const phoneReg = /^1[3-9]\d{9}$/;
       if (!phoneReg.test(this.contactPhone)) {
         this.$toast('请输入正确的手机号');
         return;
       }
-      // 准备订单数据
-      // const orderData = {
-      //   cinemaInfo: this.cinemaInfo,
-      //   filmInfo: this.filmInfo,
-      //   ticketInfo: {
-      //     date: this.selectedDate,
-      //     session: this.selectedSession,
-      //     quantity: this.quantity,
-      //     price: this.ticketPrice,
-      //     total: this.totalPrice
-      //   },
-      //   visitors: this.selectedVisitors,
-      //   contact: {
-      //     phone: this.contactPhone
-      //   }
-      // };
-      // add
-console.log(this.selectedVisitors)
 
       let passengerList = this.selectedVisitors.map(visitor => ({
         ...visitor,
@@ -674,31 +501,31 @@ console.log(this.selectedVisitors)
         resourceId: this.resourceIDs,
         questionAnswerList: []
       }));
-      this.filloutProfile.passengerQuestionList.forEach(item3 => {
-        passengerList.forEach((item, index) => {
+
+      // ✅ 加 || [] 兜底
+      (this.filloutProfile.passengerQuestionList || []).forEach(item3 => {
+        passengerList.forEach(item => {
           item.questionAnswerList.push({
             "questionID": item3.questionID,
             "questionCode": item3.code,
             "answerList": []
-          },)
-          item.questionAnswerList.forEach((item2, index2) => {
-            if (item2.questionCode == "P_NAME" || item2.questionCode ==
-              "P_CNAME") {
-              item2.answerList = [item.name]
-              item2.questionCode = "P_CNAME"
+          });
+          item.questionAnswerList.forEach(item2 => {
+            if (item2.questionCode == "P_NAME" || item2.questionCode == "P_CNAME") {
+              item2.answerList = [item.name];
+              item2.questionCode = "P_CNAME";
             } else if (item2.questionCode == "P_TELPHONE") {
-              item2.answerList = [item.phone]
+              item2.answerList = [item.phone];
             } else if (item2.questionCode == "P_TELPHONE_AREA_CODE") {
-              item2.answerList = ["86"]
+              item2.answerList = ["86"];
             } else if (item2.questionCode == "P_ID_CARD") {
-              item2.answerList = [item.idCard]
+              item2.answerList = [item.idCard];
             } else {
-              item2.answerList = [""]
+              item2.answerList = [""];
             }
-
-          })
-        })
-      })
+          });
+        });
+      });
 
       let orderData = {
         travelScenicAreaId: this.id || "",
@@ -721,32 +548,23 @@ console.log(this.selectedVisitors)
             "quantity": this.quantity
           }]
         }
-      }
-      // add
+      };
 
-
-
-
-      // 跳转到支付页面
       this.$router.push({
-        path: '/PaymentPage',
+        path: '/sencPaymentPage',
         query: {
           orderData: JSON.stringify(orderData),
           code: this.codes,
-          price: this.totalPrice,	//是	float	价格
+          price: this.totalPrice,
           quantity: this.quantity,
-          names:this.poiName,
-        piaotype:this.productDetail.name
+          names: this.poiName,
+          piaotype: this.productDetail.name
         }
       });
-
-
-
     }
   }
 };
 </script>
-
 <style lang="less" scoped>
 .page-view {
   background-color: #FCFCFC;

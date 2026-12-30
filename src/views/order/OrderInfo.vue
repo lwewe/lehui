@@ -89,7 +89,7 @@
 
               </div>
               <div class="product-item" v-for="(goods, gIndex) in getSubItems(item)" :key="gIndex">
-                <template v-if="![15, 16, 12, 19, 20].includes(Number(item.platform))">
+                <template v-if="![15, 16, 12, 19, 20,25].includes(Number(item.platform))">
 
                   <img v-if="goods.img" :src="goods.img" class="product-img" style="object-fit: cover;" />
 
@@ -403,7 +403,7 @@ export default {
       const map = {
         1: '京东', 2: '天猫', 3: '京东京造', 4: '盒马', 5: '鲜花',
         12: '途虎', 15: '展付码', 16: '在线商城', 17: '电影',
-        18: '演出', 19: '蛋糕', 20: '电子券', 21: '点餐', 22: '随心兑', 23: '会员', 24: '直充'
+        18: '演出', 19: '蛋糕', 20: '电子券', 21: '点餐', 22: '随心兑', 23: '会员', 24: '直充', 25: '景区'
       };
       if (map[p]) return map[p];
       return this.getPlatformName(platform, jdType);
@@ -412,6 +412,32 @@ export default {
       const biz = item.biz;
 
       const platform = Number(item.platform);
+
+      // 景区（platform 25 / biz jq）
+      if (platform === 25 || biz === 'jq') {
+        const res = (item.resource_data && item.resource_data[0]) || {};
+        const qty = Number(res.quantity || 1);
+        const total = Number(item.total_price || 0);
+        return {
+          ...item,
+          product_img: '',                                  // 无图，模板兜底
+          product_title: item.name || '景区订单',
+          spec_text: [item.piaotype, item.use_date].filter(Boolean).join(' | '),
+          sell_price: total / qty,                          // 单价 = 总价 / 数量
+          total_price: total,
+          pay_amount: total,
+          quantity: qty,
+          items: [{
+            img: '',
+            title: item.piaotype || item.name || '景区门票',
+            spec_name: item.use_date ? `游玩日期：${item.use_date}` : '',
+            sell_price: total / qty,
+            quantity: qty
+          }],
+          status: item.status,                              // 1 处理中，5 全部退单
+          status_name: item.status_name || '处理中'
+        };
+      }
       // 点餐单（麦当劳等，platform 21 / biz dc）
       if (platform === 21 || biz === 'dc') {
         const goodsList = item.goods || [];
@@ -761,6 +787,13 @@ export default {
     },
     goDetail(item) {
       console.log(item)
+
+
+      if (Number(item.platform) === 25 || item.biz === 'jq') {
+        this.$router.push({ path: '/sencOrderDetail', query: { id: item.id } });
+        return;
+      }
+
       if (item.platform == 15) {
         this.$router.push({ path: '/orderDetailzfm', query: { order_id: JSON.stringify(item) } });
         return false

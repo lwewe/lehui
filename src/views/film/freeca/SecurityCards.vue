@@ -306,7 +306,7 @@ export default {
     },
     onClickTab(e) {
       this.active = e
-      this.$router.replace({ path: '/SecurityCards', query: { active: e } })
+      this.$router.replace({ path: '/bindingCard', query: { active: e } })
       this.list = []
       this.list2 = []
       if (e == 0) {

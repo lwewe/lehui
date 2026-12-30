@@ -3,16 +3,17 @@
     <div class="address" @click="showPopup()">
       <div class="city">{{ city }}</div>
       <img :src="pull" alt="">
-      
+
     </div>
   </div>
 </template>
 <script>
-  
+
 import BMap from "BMap"
 import wx from "weixin-js-sdk";
-import { getLocations } from "@/api/locality/login";
-import { getCityList } from "@/api/city";
+// import { getLocations } from "@/api/locality/login";
+// import { getCityList } from "@/api/city";
+import { getTravelAreaList } from "@/api/lehuisenic";
 export default {
   name: "City",
   props: {
@@ -20,7 +21,7 @@ export default {
   },
   data() {
     return {
-      pull:require('../senic/jingqu/pull1.png'),
+      pull: require('../senic/jingqu/pull1.png'),
       city: "定位中",
       info: {},
       parameter: {
@@ -30,7 +31,7 @@ export default {
       },
     }
   },
-   watch: {
+  watch: {
     // 监听prop变化，更新显示
     cityName: {
       immediate: true,
@@ -54,7 +55,7 @@ export default {
     },
     // 城市跳转
     showPopup() {
-      this.$router.push({ path: "/citylist", query: { city: '' + this.city, change: true } })
+      this.$router.push({ path: "/sencCityList", query: { city: '' + this.city, change: true } })
     },
     // 获取定位
     getLocation() {
@@ -88,7 +89,7 @@ export default {
             this.getCityName(res.longitude, res.latitude)
             sessionStorage.setItem("longitude", res.longitude)
             sessionStorage.setItem("latitude", res.latitude)
-            
+
           }, fail: () => {
             // console.log("定位失败")
             // wx.getLocation({
@@ -156,21 +157,26 @@ export default {
         provider: 'baidu'
       });
     },
-    //   获取targetId
-    // 获取所有城市
     getCity(keyword) {
-      getCityList({
-        keyword
-      }).then(res => {
-        this.cityList = res.data || []
-        if (this.cityList.length > 0) {
-          sessionStorage.setItem("targetId", this.cityList[0].cityid1)
-          sessionStorage.setItem("targetId2", this.cityList[0].cityid2)
-          sessionStorage.setItem("cityName", this.cityList[0].name)
-          sessionStorage.setItem("cityId2", this.cityList[0].id)
-          sessionStorage.setItem("cityItem", JSON.stringify(this.cityList))
+      getTravelAreaList({ keyword }).then(res => {
+        if (res.code != 200) return;
+        const rows = res.data?.rows || [];
+        if (rows.length > 0) {
+          // 找到匹配当前定位城市的项（按 cityName 精确匹配，取第一个 CITY 类型）
+          const match = rows.find(r => r.cityName === keyword && r.cityExtra?.areaType === 'CITY')
+            || rows.find(r => r.cityName === keyword)
+            || rows[0];
+
+          // cityId 是 19 位大整数，必须字符串保存
+          sessionStorage.setItem("targetId", String(match.cityId));
+          sessionStorage.setItem("targetId2", String(match.cityId));
+          sessionStorage.setItem("cityName", match.cityName);
+          sessionStorage.setItem("cityId2", String(match.cityId));
+          sessionStorage.setItem("cityItem", JSON.stringify(rows));
         }
-      })
+      }).catch(err => {
+        console.error("获取城市失败:", err);
+      });
     },
     // 提示当前城市是否需要切换
     messageinfo() {

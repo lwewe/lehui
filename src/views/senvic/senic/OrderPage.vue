@@ -102,7 +102,7 @@ import moment from 'moment';
 import 'moment/locale/zh-cn';
 
 moment.locale('zh-cn');
-import { getmoveOrderList } from "@/api/locality/order";
+// import { getmoveOrderList } from "@/api/locality/order";
 // import { getCinemaDetail } from "@/api/cinema";
 import QRCode from "qrcode";
 

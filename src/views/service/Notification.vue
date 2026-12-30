@@ -1,6 +1,6 @@
 <template>
 <div class="page">
-  <img class="img" src="http://yxfmm.bjyxfl.com/imgs/tg.png" alt="">
+  <img class="img" src="http://lh.bjyxfl.com/webIndex/imgs/lh.jpg" alt="">
 </div>
 </template>
 <script>

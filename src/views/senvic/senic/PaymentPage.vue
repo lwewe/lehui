@@ -40,17 +40,16 @@
 //引入
 import moment from 'moment';
 import 'moment/locale/zh-cn';
-import { filmPaySuccess, filmWxpay, jsordershow, unlockseat } from "@/api/locality/order";
-import { getcardList, getopenid, pay_date, toflkpay, scenicpaysuccess } from "@/api/locality/card";
-import Payment from '../senic/Payment.vue';
 import {
-  getMoviecard,
-  getMovieflkpay,
-  getMoviepayDate,
-  getMoviepaySuccess,
-  getMoviewxpay,
-  getPayOrdershow
-} from "@/api/city";
+  getCardList,       // scenic/cardlist
+  calcPayDate,       // scenic/pay_date
+  flkPay,
+  getOrderDetail,     // 新增
+  scenicPaySuccess,   // 新增
+  scenicWxPay         // 新增             // scenic/flkpay
+} from "@/api/lehuisenic";
+import Payment from '../senic/Payment.vue';
+
 
 moment.locale('zh-cn');
 export default {
@@ -92,8 +91,8 @@ export default {
       price: '',
       quelitys: '',
       orderData: "",
-        lastClickTime: 0, // 上次点击时间
-    debounceTime: 2000, // 防抖时间2秒
+      lastClickTime: 0, // 上次点击时间
+      debounceTime: 2000, // 防抖时间2秒
     }
   },
   methods: {
@@ -119,24 +118,23 @@ export default {
         "paySign": params.paySign, //支付签名
       },
         function (res) {
-          if (res.err_msg === "get_brand_wcpay_request:ok") {  
-            that.$toast("支付成功");     
+          if (res.err_msg === "get_brand_wcpay_request:ok") {
+            that.$toast("支付成功");
             setTimeout(() => {
-              scenicpaysuccess({
+              scenicPaySuccess({
                 token: that.token,
                 order_no
               }).then(res => {
                 if (res.code == 200) {
-                    setTimeout(() => {
-                      // if (sessionStorage.getItem("change") == 1) {
-                      //   window.location.href = that.$store.state.shopUrl + "/orderInfo?tabIndex=0" + "&token=" + localStorage.getItem("token")
-                      // } else {
-                        that.$router.replace({ path: "/orderInfo", query: { tabIndex: 0 } })
-                      // }
-                    }, 1000)
+                  setTimeout(() => {
+
+
+                    that.$router.replace({ path: '/orderInfo', query: { refresh: Date.now() } })
+
+                  }, 1000)
                 } else {
                   that.$toast('出票失败.')
-                  that.$router.replace({ path: "/orderInfo", query: { tabIndex: 0 } }) 
+                  that.$router.replace({ path: '/orderInfo', query: { refresh: Date.now() } })
                 }
 
               })
@@ -146,39 +144,10 @@ export default {
           } else if (res.err_msg === "get_brand_wcpay_request:fail") {
             that.$toast("支付失败")
           }
-          // if (res.err_msg) {
-          //
-          // }
+
         });
     },
-    // // 询问是否取消锁座
-    // messageinfo(orderid){
-    //   this.$dialog.confirm({
-    //     title:'您还有订单未支付是否继续支付',
-    //     message:'',
-    //     confirmButtonColor:'red'
-    //   }).then(()=>{
-    //     // console.log('点击了确认')
-    //   }).catch(()=>{
-    //     // console.log('点击了取消')
-    //     this.cancelOrder(orderid)
-    //   })
-    // },
-    // // 取消锁座
-    // cancelOrder(oid){
-    //   unlockseat({
-    //     token:this.token,
-    //     oid
-    //   }).then(res=>{
-    //     console.log(res)
-    //     if(res.code == 200){
-    //       this.$toast(res.data)
-    //       setTimeout(()=>{
-    //         this.$router.replace("/")
-    //       },1000)
-    //     }
-    //   })
-    // },
+
     onInput(key) {
       this.pass = (this.pass + key).slice(0, 6);
       if (this.pass.length == 6) {
@@ -196,8 +165,8 @@ export default {
     },
     // 支付
     scenicPsuccess(orderId) {
-      scenicpaysuccess({
-        token: this.token,
+      scenicPaySuccess({
+
         order_no: orderId,
       }).then(res => {
         console.log(res)
@@ -205,39 +174,9 @@ export default {
     },
     // 福利卡支付
     flkpay(pass) {
-      // if (this.newMove == 1) {
-      //   getMovieflkpay({
-      //     token: this.token,
-      //     ka_ids: this.ka_ids,
-      //     oid: this.orderNo,
-      //     pass: pass
-      //   }).then(res => {
-      //     this.$toast(res.msg)
-      //     if (res.code == 200 && res.data) {
-      //       this.getcard()
-      //       if (this.change == 0) {
-      //         setTimeout(() => {
-      //           this.$router.go(-1)
-      //         }, 1000)
-      //       } else {
-      //         setTimeout(() => {
-      //           if (sessionStorage.getItem("change") == 1) {
-      //             window.location.href = this.$store.state.shopUrl + "/orderInfo?tabIndex=0" + "&token=" + localStorage.getItem("token")
-      //           } else {
-      //             this.$router.replace({ path: "/orderInfo", query: { tabIndex: 0 } })
-      //           }
-      //         }, 1000)
-      //       }
-      //     }
-      //   })
-      //   return
-      // }
-
-
-      toflkpay({
-        token: this.token,
-        ka_ids: this.ka_ids,
-        oid: this.orderNo,
+      flkPay({
+        ka_ids: JSON.stringify(this.ka_ids),// this.ka_ids,
+        // oid: this.orderNo,
         pass: pass,
         code: this.codes,
         quantity: this.quelitys,
@@ -262,7 +201,7 @@ export default {
               if (sessionStorage.getItem("change") == 1) {
                 window.location.href = this.$store.state.shopUrl + "/orderInfo?tabIndex=0" + "&token=" + localStorage.getItem("token")
               } else {
-                this.$router.replace({ path: "/orderInfo", query: { tabIndex: 0 } })
+                this.$router.replace({ path: '/orderInfo', query: { refresh: Date.now() } })
               }
             }, 1000)
           }
@@ -271,59 +210,12 @@ export default {
     },
     // 计算福利卡是否够支付
     isPay_date() {
-      //       if (this.newMove == 1) {
-
-      //         getMoviepayDate({
-      //           token: this.token,
-      //           fulika: this.result.join(","),
-      //           oid: this.orderNo
-      //         }).then(res => {
-      //           if (res.code == 200) {
-      //             // 福利卡支付价格
-      //             this.dkprice = res.data.dkprice
-      //             this.wxprice = res.data.wxprice
-      //             this.ka_ids = res.data.ka_ids
-      //             if (this.wxprice != 0) {
-      //               //   微信支付
-      //               // 去支付
-      //               if (!this.isWeiXin()) {
-      //                 this.$toast("请使用微信打开进行支付")
-      //                 return;
-      //               }
-      //               //微信支付景区
-      //               getMoviewxpay({
-      //                 token: this.token,
-      //                 oid: this.orderNo,
-      //                 ka_ids: res.data.ka_ids,
-      //                 openid: this.openid,
 
 
+      calcPayDate({
 
-
-      //               }).then(res => {
-      //                 if (res.code == 200) {
-      //                   // this.onBridgeReady(res.data.jsApiParameters, res.data.order_no)
-      //                    this.scenicPsuccess(res.data.order_no);
-      //                 } else {
-      //                   this.$toast(res.msg)
-      //                 }
-      //               })
-      //             } else {
-      //               if (this.dkprice != 0) {
-      //                 this.show = true
-      //               }
-      //             }
-      //           } else {
-      //             this.$toast(res.msg)
-      //           }
-      //         })
-      //         return
-      //       }
-
-      pay_date({
-        token: this.token,
         fulika: this.result.join(","),
-        // oid: this.orderNo,
+
         code: this.codes,
         price: this.price,
         quantity: this.quelitys
@@ -342,9 +234,9 @@ export default {
               return;
             }
             //add 微信支付景区
-            filmWxpay({
-              token: this.token,
-              ka_ids: this.ka_ids,
+            scenicWxPay({
+
+              ka_ids: JSON.stringify(this.ka_ids),
               openid: this.openid,
               code: this.codes,
               quantity: this.quelitys,
@@ -372,53 +264,38 @@ export default {
       })
     },
     toPay() {
-      
- // 防连点：2秒内只能点击一次
-    const now = Date.now();
-    if (now - this.lastClickTime < this.debounceTime) {
-      this.$toast("请勿重复点击");
-      return;
-    }
-    
-    this.lastClickTime = now;
+
+      // 防连点：2秒内只能点击一次
+      const now = Date.now();
+      if (now - this.lastClickTime < this.debounceTime) {
+        this.$toast("请勿重复点击");
+        return;
+      }
+
+      this.lastClickTime = now;
 
 
       if (this.result.length == 0 && this.checked == "") {
         this.$toast("请选择支付方式");
-         this.lastClickTime = 0; // 验证不通过时重置时间
+        this.lastClickTime = 0; // 验证不通过时重置时间
         return
       }
       this.isPay_date()
     },
     // 福利卡列表
     getcard() {
-      this.result = []
-      getcardList({
-        token: this.token
-      }).then(res => {
-
+      this.result = [];
+      getCardList().then(res => {
         if (res.code == 200) {
           this.loadingflag = false;
-          this.cardList = res.data
+          this.cardList = res.data || [];
           if (this.cardList.length !== 0) {
-            this.result.push(this.cardList[0].id)
+            this.result.push(this.cardList[0].id);
           }
         }
-      })
+      });
     },
-    // getNewcard() {
-    //   this.result = []
-    //   getMoviecard({
-    //     token: this.token
-    //   }).then(res => {
-    //     if (res.code == 200) {
-    //       this.cardList = res.data
-    //       if (this.cardList.length !== 0) {
-    //         this.result.push(this.cardList[0].id)
-    //       }
-    //     }
-    //   })
-    // },
+
     // 获取当前的时间
     getNowTime() {
       let dt = new Date()
@@ -450,38 +327,7 @@ export default {
         }
       }, 1000);
     },
-    // 获取订单详情’
-    // getOrderDetail() {
-    //   jsordershow({
-    //     token: this.token,
-    //     oid: this.orderNo
-    //   }).then(res => {
-    //     if (!res.data) {
-    //       this.$toast("订单已失效")
-    //       this.$router.go(-1)
-    //       return
-    //     }
-    //     this.loadingflag = false
-    //     this.orderDetail = res.data
-    //     this.getadver()
-    //   })
-    // },
-    // 获取订单详情’
-    // getNewOrderDetail() {
-    //   getPayOrdershow({
-    //     token: this.token,
-    //     oid: this.orderNo
-    //   }).then(res => {
-    //     if (!res.data) {
-    //       this.$toast("订单已失效")
-    //       this.$router.go(-1)
-    //       return
-    //     }
-    //     this.loadingflag = false
-    //     this.orderDetail = res.data
-    //     this.getadver()
-    //   })
-    // },
+
   },
   mounted() {
   },
@@ -520,21 +366,7 @@ export default {
 
     console.log(this.orderData)
   },
-  // beforeRouteLeave(to, from, next) {
-  //   console.log(from)
-  //   // 检测用户是否要返回上一页
-  //   if (from.path === '/paymentpage') {
-  //     // 用户即将返回到PageA页面
-  //     // if (confirm('确定要返回上一页吗？')) {
-  //     //   next(); // 确认返回
-  //     // } else {
-  //     //   next(false); // 取消返回
-  //     // }
-  //     this.messageinfo(this.orderNo)
-  //   } else {
-  //     next(); // 其他情况直接离开当前页面
-  //   }
-  // }
+
   beforeDestroy() {
     clearInterval(this.countdownInterval);
   },

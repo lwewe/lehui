@@ -76,7 +76,7 @@
 
       <div v-for="(value, index) in productList" :key="index" class="box_div" @click="filmdetail(value.id)">
 
-        <img :src="value.coverImageUrl" alt="" class="img">
+        <img :src="value.coverImageUrl || placeholderImg" alt="" class="img">
         <div class="flex-1">
           <div class="titles">{{ value.poiName }}</div>
           <div class="bt">
@@ -138,22 +138,25 @@ import { calculatePrice } from '@/utils/price'
 import BMap from "BMap"
 import wx from "weixin-js-sdk";
 //lehuisenic.js
-import { getLocations } from "@/api/locality/login";
+  import { getLocations } from "@/api/mine";
 import City from "../senvic/senic/City.vue";
 import EnterLoging from "../senvic/senic/EnterLoging";
-import { getAccessToken } from "@/api/newFilm";
+
 import { vanLoading, vanSearch } from 'vant';
 import 'vant/lib/index.css';
-import { scenicgetList, getCityList } from "@/api/city";
+
 import moment from 'moment';
 import 'moment/locale/zh-cn';
-
+import {
+  getTravelAreaList,
+  getTravelScenicAreaPage
+} from "@/api/lehuisenic";
 moment.locale('zh-cn');
 export default {
   components: { City, EnterLoging },
   data() {
     return {
-
+      placeholderImg: require('@/assets/no-img.png'),
       // 核心数据（完全按照电商页面结构）
       productList: [],      // 景点列表（改为productList保持一致性）
       pageno: 1,           // 当前页码（和电商页面一样）
@@ -261,7 +264,7 @@ export default {
     }
   },
   created() {
-    alert(9)
+   
     this.city = sessionStorage.getItem("cityName");
 
     this.token = localStorage.getItem("token");
@@ -270,7 +273,7 @@ export default {
       this.loadingflag = false
     }, 2000)
     if (!sessionStorage.getItem('access_token')) {
-      this.getTokenKey()
+      // this.getTokenKey()
     }
     this.timestamp = moment(new Date()).format('yyyy-MM-DD HH:mm:ss');
     console.log(this.city + 'this.city ')
@@ -300,7 +303,7 @@ export default {
   },
   mounted() {
 
-       alert(9)
+     
     window.addEventListener('scroll', this.handleScroll);
 
      
@@ -313,19 +316,19 @@ export default {
       // 调用导入的工具函数
       return calculatePrice(price);
     },
-    getTokenKey() {
-      getAccessToken({
-        entId: "101344",
-        appSecret: "IALrbqLuSVtlMW3k9WlnxnCwuCA556jr"
-      }).then(res => {
-        // console.log(res, "1111")
-        if (res.code == 0) {
-          sessionStorage.setItem('token_type', res.data.token_type);
-          sessionStorage.setItem('access_token', res.data.access_token);
-          this.createMap()
-        }
-      })
-    },
+    // getTokenKey() {
+    //   getAccessToken({
+    //     entId: "101344",
+    //     appSecret: "IALrbqLuSVtlMW3k9WlnxnCwuCA556jr"
+    //   }).then(res => {
+    //     // console.log(res, "1111")
+    //     if (res.code == 0) {
+    //       sessionStorage.setItem('token_type', res.data.token_type);
+    //       sessionStorage.setItem('access_token', res.data.access_token);
+    //       this.createMap()
+    //     }
+    //   })
+    // },
     // 简化 createMap 方法，移除重复定位逻辑
     createMap() {
       const geolocation = new BMap.Geolocation();
@@ -377,10 +380,11 @@ export default {
     // 获取所有城市
     // 修改getCity方法
     getCity(cityName) {
-      getCityList({
+      getTravelAreaList({
         keyword: cityName
       }).then(res => {
-        this.cityList = res.data || [];
+        // this.cityList = res.data || [];
+         this.cityList = res.data?.rows || res.data?.list || [];
         if (this.cityList.length > 0) {
           this.cityid2 = this.cityList[0].cityid2;
           this.city = sessionStorage.getItem("cityName");
@@ -553,9 +557,9 @@ export default {
         }
 
 
-        if (attraction.coverImageUrl == '' || attraction.coverImageUrl == null) {
-          return false; // 过滤掉 
-        }
+        // if (attraction.coverImageUrl == '' || attraction.coverImageUrl == null) {
+        //   return false; // 过滤掉 
+        // }
 
         // 检查景点描述是否包含演出关键词
         if (attraction.poiDesc) {
@@ -701,10 +705,7 @@ export default {
 
 
 
-      scenicgetList({
-        interfaceCode: 'findTravelScenicAreaPage',
-        data: JSON.stringify(listdata),
-      }).then(res => {
+      getTravelScenicAreaPage(listdata).then(res => {
 
         console.log('接口返回:', res);
         this.canLoadMore = true;
@@ -816,7 +817,7 @@ export default {
     },
 
     filmdetail(id) {
-      this.$router.push({ path: "/filmdetail", query: { id } })
+      this.$router.push({ path: "/sencFilmDetail", query: { id } })
     }
   }
 }

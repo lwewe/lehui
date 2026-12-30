@@ -89,9 +89,9 @@
 
       </div>
       <!--      甄选-->
-      <!-- <div v-if="gonggao" style="margin-top: 5px" @click="toNext('/notification')">
+      <div v-if="gonggao" style="margin-top: 5px" @click="toNext('/notification')">
         <van-notice-bar :text="gonggao" left-icon="volume-o" />
-      </div> -->
+      </div>
 
       <!-- gundont -->
 
@@ -455,7 +455,7 @@ export default {
   },
   data() {
     return {
-      gonggao: '元旦假期发货安排如下：1. 自营实物商品以及礼包覆盖商品2026年12月31日上午10点起陆续停止发货，2027年1月4日起陆续恢复发货;2. 商品元旦期间可正常下单，元旦后陆续发出;3. 生日蛋糕商品不同品牌的停止发货时间不同，具体以实际下单可选日期为准;电子券、直充、点餐可正常下单;',
+      gonggao: '',
       currentImgTab: 0, // 默认选中第0个（电影频道）
       imgTabs: [],
       flIndex: [],
@@ -2272,6 +2272,7 @@ export default {
     },
 
     toNext(path) {
+      
       this.$router.push(path)
     },
     schengWeb1(item) {
@@ -2411,7 +2412,7 @@ export default {
         if (this.bannerList.length > 0 && this.bannerList[0].yanse1) {
           this.backColor = this.bannerList[0].yanse1 + ',' + this.bannerList[0].yanse2
         }
-
+        this.gonggao = d.gonggao.gonggao;
         // 图标下半部分（第 9 条起）
         this.sortList = (d.tubiao || []).slice(8, 100)
 
@@ -2428,48 +2429,7 @@ export default {
 
         const blocks = []
 
-        // const cakeList = [
-        //   { id: 1, name: '味多美', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
-        //   { id: 2, name: '巴黎贝甜', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
-        //   { id: 3, name: 'DQ', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
-        //   { id: 4, name: '元祖食品', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
-        //   { id: 5, name: '百果园', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
-        //   { id: 6, name: '爷爷不泡茶', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' }
-        // ]
-
-        // if (cakeList.length) {
-        //   blocks.push({
-        //     type: 'cake',
-        //     title: '生日蛋糕',
-        //     desc: '| 蛋糕、饮品、甜品',
-        //     showMore: true,
-        //     banner: 'http://lh.bjyxfl.com/webIndex/imgs/dg4.png', // 替换为你截图里的左侧大图
-        //     list: cakeList.slice(0, 6).map(toItem)
-        //   })
-        // }
-
-        // 2. 电影频道板块（同理）
-        // 如果后续接口有数据，请换成： const movieList = d.movie || []
-        // const movieList = [
-        //   { id: 1, name: '腾讯视频', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
-        //   { id: 2, name: '爱奇艺', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
-        //   { id: 3, name: '优酷视频', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
-        //   { id: 4, name: '芒果TV', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
-        //   { id: 5, name: 'QQ音乐', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' },
-        //   { id: 6, name: '哔哩哔哩', img: 'https://image.bjyxfl.com/upload/syclass/20261103/2026110317234100086701.png' }
-        // ]
-
-        // if (movieList.length) {
-        //   blocks.push({
-        //     type: 'movie',
-        //     title: '电影频道',
-        //     desc: '| 视听会员、电影、演出',
-        //     showMore: true,
-        //     banner: 'https://img2.baidu.com/it/u=2655500753,3128264819&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=500', // 替换为你截图里的左侧大图
-        //     list: movieList.slice(0, 6).map(toItem)
-        //   })
-        // }
-
+      
 
 
         if (life.length) {
@@ -2532,8 +2492,8 @@ export default {
       console.log(item)
 
       if (item.id === 121) {//jiguq
-        this.$toast('马上上线 敬请期待')
-        // this.$router.push({ path: '/sencIndexView' })
+         this.$toast('马上回来 敬请期待')
+      //  this.$router.push({ path: '/sencIndexView' })
         return false
       }
       if (item.id === 117) {

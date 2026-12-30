@@ -1,7 +1,7 @@
 import filmRoutes from './lehuifilmrouter'
 import performRoutes from './lehuiyanchurouter'
 import cakeRoutes from './lehuicake'
-// import sencRoutes from './lehuisenicrouter'
+import sencRoutes from './lehuisenicrouter'
 
 
 import Vue from 'vue'
@@ -15,6 +15,8 @@ import Freeca from "@/views/freeca/Freeca.vue";
 import PersonCenter from "@/views/mine/PersonCenter.vue";
 import OrderInfo from "@/views/order/OrderInfo.vue";
 import OrderDetail from "@/views/order/OrderDetail.vue";
+import SencOrderDetail from "@/views/order/SencOrderDetail.vue";
+
 import OrderDetailzfm from "@/views/order/OrderDetailzfm.vue";
 import OrderDetailzfmsc from "@/views/order/OrderDetailzfmsc.vue";
 import OrderDetailzhichong from "@/views/order/OrderDetailzhichong.vue";
@@ -230,6 +232,14 @@ const routes = [
             title: '订单详情'
         }
     },
+{
+        path: '/sencOrderDetail',
+        component: SencOrderDetail,
+        meta: {
+            title: '订单详情'
+        }
+    },
+    
     {
         path: '/OrderDetailzfm',
         component: OrderDetailzfm,
@@ -1106,7 +1116,7 @@ const routes = [
     ...filmRoutes,
     ...performRoutes,
     ...cakeRoutes,
-    // ...sencRoutes,
+    ...sencRoutes,
 ]
 
 const router = new Router({

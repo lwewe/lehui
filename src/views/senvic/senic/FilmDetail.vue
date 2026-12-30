@@ -357,14 +357,18 @@ import Swiper from 'swiper';
 import 'swiper/css/swiper.min.css';
 import moment from 'moment';
 import 'moment/locale/zh-cn';
-import { scenicgetList } from "@/api/city";
-import { getMovieDetail } from "@/api/newFilm";
+import {
+  getTravelScenicAreaDetail,
+  getProductDetail as apiGetProductDetail,
+  getPriceList as apiGetPriceList
+} from "@/api/lehuisenic";
 
 moment.locale('zh-cn');
 
 export default {
   data() {
     return {
+        defaultBanner: require('../senic/jingqu/topbg.png'),
       mores: require('../senic/jingqu/genduo.png'),
       Areas: require('../senic/jingqu/xing.png'),
       // 添加弹层加载状态
@@ -578,81 +582,36 @@ export default {
         this.selectedTicket.date = "";
       }
     },
-    // changeshowings(item3) {
-    //   console.log(item3)
-    //   this.resourceList = item3;
-    //   this.selectDate = "";
-    //   this.fullPrice = "--";
-    //   this.dateItem = {};
+   
+   scenicGetist() {
+  getTravelScenicAreaDetail({ travelScenicAreaId: this.id }).then(res => {
+    this.loadingflag = false;
+    if (res.code == 200) {
+      this.travelScenicArea = res.data.travelScenicArea;
+      // 一行兜底：有封面用封面，没有用占位图
+      this.trailers = [{
+        img: this.travelScenicArea.coverImageUrl || this.defaultBanner
+      }];
 
-    //   // 如果有可用的日期，选择第一个
-    //   if (item3.resourceList && item3.resourceList[0] &&
-    //     item3.resourceList[0].calendarDetailList &&
-    //     item3.resourceList[0].calendarDetailList.length > 0) {
-    //     const firstDate = item3.resourceList[0].calendarDetailList[0];
-    //     console.log()
-    //     this.changeDate(firstDate, item3.resourceList[0]);
-    //   } else {
-    //     // 重置选择
-    //     this.selectedTicket.price = null;
-    //     this.selectedTicket.name = item3.name;
-    //     this.selectedTicket.date = "";
-    //   }
-    // },
-    // scenicGetist444() {
-    //   const datalist = {
-    //     "travelScenicAreaId": this.id
-    //   };
+      if (!res.data.productLists || res.data.productLists == '') {
+        this.productLists = [];
+      } else {
+        this.productLists = res.data.productLists.filter(
+          items => items.saleAvailable != false
+        );
+      }
 
-    //   scenicgetList({
-    //     data: JSON.stringify(datalist),
-    //     interfaceCode: 'findProductTicketList',
-    //   }).then(res => {
-    //     this.loadingflag = false;
-
-    //      console.log('接口4')
-    //      console.log(res)
-
-
-    //   })
-    // },
-    scenicGetist() {
-      const datalist = {
-        "travelScenicAreaId": this.id
-      };
-
-      scenicgetList({
-        data: JSON.stringify(datalist),
-        interfaceCode: 'findTravelScenicArea',
-      }).then(res => {
-        this.loadingflag = false;
-
-        if (res.code == 200) {
-          this.travelScenicArea = res.data.travelScenicArea;
-          this.trailers.push({
-            img: this.travelScenicArea.coverImageUrl
-          })
-          if (res.data.productLists == null || res.data.productLists == '') {
-            this.productLists = [];
-          } else {
-            console.log(res.data.productLists)
-            this.detailLists = res.data.list;
-            this.productLists = res.data.productLists.filter(items => {
-              return items.saleAvailable != false;
-            })
-            this.$nextTick(() => {
-              this.initSwiper();
-            });
-          }
-
-        } else {
-
-
-        }
-
-
-      })
-    },
+      this.$nextTick(() => {
+        this.initSwiper();
+      });
+    } else {
+      this.$toast("暂无数据");
+    }
+  }).catch(err => {
+    this.loadingflag = false;
+    console.error('获取景区详情失败:', err);
+  });
+},
     // 初始化 Intersection Observer
     initIntersectionObserver() {
       const options = {
@@ -792,68 +751,44 @@ export default {
       }
       return dateStr;
     },
-    // 修改 getProductDetail 方法，使其返回 Promise
+    
     getProductDetail() {
-      return new Promise((resolve, reject) => {
-        const datalist = {
-          "productIds": this.productId
-        };
+  return new Promise((resolve, reject) => {
+    apiGetProductDetail({ productIds: this.productId }).then(res => {
+      if (res.code == 200) {
+        this.productDetail = Array.isArray(res.data) ? res.data[0] : res.data;
+        this.getPriceList().then(resolve).catch(reject);
+      } else {
+        reject(new Error('获取详情失败'));
+      }
+    }).catch(reject);
+  });
+},
 
-        scenicgetList({
-          data: JSON.stringify(datalist),
-          interfaceCode: 'findProductDetail',
-        }).then(res => {
-          if (res.code == 200) {
-            this.productDetail = res.data[0];
-            this.getPriceList().then(() => {
-              resolve();
-            }).catch(reject);
-          } else {
-            reject(new Error('获取详情失败'));
-          }
-        }).catch(reject);
-      });
-    },
-    // 修改 getPriceList 方法，使其返回 Promise
-    getPriceList() {
-      return new Promise((resolve, reject) => {
-        const datalist = {
-          "productId": this.productId
-        };
-
-        scenicgetList({
-          data: JSON.stringify(datalist),
-          interfaceCode: 'findPriceList'
-        }).then(res => {
-          if (res.code == 200) {
-            this.priceList = res.data;
-            // this.packageIDs = res.data[0].packageID;
-
-            // 设置默认场次（第一个）
-            if (this.priceList.length > 0) {
-              this.resourceList = this.priceList[0];
-              this.resourceID = this.resourceList.resourceList[0].resourceID;
-              this.packageID = this.priceList[0].packageID;
-              // 设置默认日期（第一个有库存的日期）
-              if (this.resourceList.resourceList &&
-                this.resourceList.resourceList[0] &&
-                this.resourceList.resourceList[0].calendarDetailList) {
-
-                const availableDate = this.resourceList.resourceList[0].calendarDetailList
-                  .find(item => item.stock > 0);
-
-                if (availableDate) {
-                  this.changeDate(availableDate, this.resourceList.resourceList[0]);
-                }
-              }
+getPriceList() {
+  return new Promise((resolve, reject) => {
+    apiGetPriceList({ productId: this.productId }).then(res => {
+      if (res.code == 200) {
+        this.priceList = res.data || [];
+        if (this.priceList.length > 0) {
+          this.resourceList = this.priceList[0];
+          this.resourceID = this.resourceList.resourceList?.[0]?.resourceID;
+          this.packageID = this.priceList[0].packageID;
+          const cal = this.resourceList.resourceList?.[0]?.calendarDetailList;
+          if (cal && cal.length) {
+            const available = cal.find(item => item.stock > 0);
+            if (available) {
+              this.changeDate(available, this.resourceList.resourceList[0]);
             }
-            resolve();
-          } else {
-            reject(new Error('获取价格列表失败'));
           }
-        }).catch(reject);
-      });
-    },
+        }
+        resolve();
+      } else {
+        reject(new Error('获取价格列表失败'));
+      }
+    }).catch(reject);
+  });
+},
     // 关闭弹出层
     closePopup() {
       this.showPopup = false;
@@ -874,7 +809,7 @@ export default {
       console.log('去购票:', this.selectedTicket);
       // 这里可以跳转到购票页面
       this.$router.push({
-        path: "/hotlist",
+        path: "/sencHotList",
         query: {
           id: this.$route.query.id,
           productId: this.productId,
@@ -924,23 +859,7 @@ export default {
       }
     },
 
-    // 原有的方法
-    // getDetails() {
-    //   getMovieDetail({
-    //     movieId: this.id
-    //   }).then(res => {
-    //     this.loadingflag = false;
-    //     if (res.code == 0) {
-    //       this.detailList = res.data;
-    //       this.workerList = res.data.workerList;
-    //     } else {
-    //       this.$toast("暂无数据");
-    //       setTimeout(() => {
-    //         this.$router.go(-1);
-    //       }, 1000);
-    //     }
-    //   });
-    // },
+
   },
 
   mounted() {

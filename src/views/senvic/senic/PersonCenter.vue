@@ -35,10 +35,10 @@
 <script>
 import OrderList from "../senic/OrderList.vue";
 import NavigationTab from "../senic/NavigationTab.vue";
-import { changeAvatar, getUserInfo } from "@/api/locality/login";
-import { getOrderList } from "@/api/locality/order";
+// import { changeAvatar, getUserInfo } from "@/api/locality/login";
+// import { getOrderList } from "@/api/locality/order";
 // 获取客服
-import { getLogo } from "@/api/locality/login"
+// import { getLogo } from "@/api/locality/login"
 export default {
   name: "PersonCenter",
   components: {
@@ -136,7 +136,7 @@ export default {
       })
     },
     gosecuritycards() {
-      this.$router.push({ path: "/SecurityCards" })
+      this.$router.push({ path: "/bindingCard" })
     },
     // 上传头像
     onRead(file) {

@@ -67,7 +67,7 @@ export default {
   },
   methods: {
     toBind(){
-      this.$router.push("/securitycards")
+      this.$router.push("/bindingCard")
       //window.location.href = this.$store.state.base + "/securitycards?change=2&token="+localStorage.getItem("token")+"&cityName="+sessionStorage.getItem("cityName")
     },
     chooseCard(item, index) {
