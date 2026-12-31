@@ -2492,8 +2492,8 @@ export default {
       console.log(item)
 
       if (item.id === 121) {//jiguq
-        this.$toast('马上回来 敬请期待')
-      // this.$router.push({ path: '/sencIndexView' })
+       // this.$toast('马上回来 敬请期待')
+       this.$router.push({ path: '/sencIndexView' })
         return false
       }
       if (item.id === 117) {

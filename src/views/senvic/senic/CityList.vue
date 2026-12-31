@@ -22,7 +22,7 @@
 <div  v-else>
   <div class="inner">
 
-    <div class="hotcity">
+    <div class="hotcity" style="display: none;">
       <!-- 定位/最近访问 -->
       <div class="font13 title">定位/最近访问</div>
       <div class="cityblockBox">
@@ -36,8 +36,8 @@
       </div>
     </div>
     <!-- 热门城市 -->
-    <div class="font13 title hotTitle">热门城市</div>
-    <div class="cityblockBox">
+    <div class="font13 title hotTitle" style="display: none;">热门城市</div>
+    <div class="cityblockBox" style="display: none;">
       <div @click="editCity(item)" class="cityblock" style="font-size: 0.8rem;" v-for="(item,index) in hotcitylist"
            :key="index">{{ item.name }}
       </div>
@@ -56,7 +56,7 @@
     </div>
   </div>
   <!-- 右侧锚点列表 -->
-  <ul class="find">
+  <ul class="find" style="display: none;">
     <li style="margin-bottom: 5px;" :class="{idnames:idname=='#'+item}" v-for="(item,index) in findword"
         :key="index"><a @click="changeHash('#'+item)">{{
         item
